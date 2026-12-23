@@ -1,0 +1,739 @@
+
+/* ================= Colours: forest green =================
+   Change a colour here and it changes on every page. */
+:root {
+    --green-dark: #0B3D2E;   /* sidebar, welcome banner, big numbers */
+    --green-line: #14533F;   /* sidebar hover and lines */
+    --green: #0F7A55;        /* buttons, links, active things */
+    --green-hover: #0B5F42;  /* button hover */
+    --green-soft: #EAF1EC;   /* form strips, table headers */
+    --amber: #F59E0B;        /* highlights: active menu item, counters */
+    --amber-text: #3A2A05;   /* text on amber */
+    --red: #B42318;          /* delete / cancel buttons */
+    --page: #F5F7F4;         /* page background */
+    --text: #1C2B24;         /* normal text */
+    --grey: #5E7268;         /* small and muted text */
+    --muted: #5E7268;
+    --border: #DDE6E0;       /* card and table lines */
+    --card: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: var(--page);
+    color: var(--text);
+    margin: 0;
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 230px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    flex-shrink: 0;
+    background-color: var(--green-dark);
+    color: white;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.brand {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 25px;
+}
+
+.brand small {
+    display: block;
+    font-size: 13px;
+    color: #9FC2B3;
+}
+
+nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.tab {
+    display: block;
+    padding: 10px;
+    color: #C9DDD4;
+    text-decoration: none;
+    font-size: 14px;
+    border-radius: 5px;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.tab:hover {
+    background-color: var(--green-line);
+    color: white;
+}
+
+.tab.active {
+    background-color: var(--amber);
+    color: var(--amber-text);
+    font-weight: bold;
+}
+
+.account {
+    margin-top: auto;
+    padding-top: 15px;
+    border-top: 1px solid var(--green-line);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#user-name {
+    font-size: 14px;
+    color: #C9DDD4;
+}
+
+main {
+    flex: 1;
+    padding: 30px;
+}
+
+/* Plain links inside pages (buttons and chips keep their own colours) */
+main a {
+    color: var(--green);
+}
+
+section {
+    background-color: white;
+    padding: 25px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+h2 {
+    font-size: 24px;
+    margin-top: 0;
+}
+
+h3 {
+    font-size: 16px;
+    color: var(--grey);
+}
+
+button {
+    background-color: var(--green);
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+button:hover {
+    background-color: var(--green-hover);
+}
+
+.small {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+button.danger {
+    background-color: white;
+    color: var(--red);
+    border: 1px solid #E7A39C;
+}
+
+button.danger:hover {
+    background-color: var(--red);
+    color: white;
+}
+
+#logout {
+    background-color: transparent;
+    color: white;
+    border: 1px solid #4E7A6A;
+}
+
+#logout:hover {
+    background-color: var(--amber);
+    color: var(--amber-text);
+    border-color: var(--amber);
+}
+
+.inline-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding: 14px;
+    background-color: var(--green-soft);
+    border-radius: 8px;
+}
+
+input, select {
+    padding: 10px;
+    border: 1px solid #CBD5D0;
+    border-radius: 5px;
+    font-size: 14px;
+    background-color: white;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border: 1px solid var(--green);
+}
+
+.filter-form {
+    background-color: transparent;
+    padding: 0;
+}
+
+.filter {
+    cursor: pointer;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    text-align: left;
+    padding: 12px;
+    font-size: 13px;
+    color: #4A5D54;
+    background-color: var(--green-soft);
+    border-bottom: 2px solid var(--green);
+}
+
+td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+tbody tr:hover {
+    background-color: #F2F7F3;
+}
+
+td:last-child {
+    text-align: right;
+}
+
+td button {
+    margin-left: 4px;
+}
+
+.empty,
+td.empty:last-child {
+    color: var(--grey);
+    text-align: center;
+}
+
+/* Status badges: green = done/OK, amber = waiting, red = stopped, blue = on the road.
+   Anything else (e.g. "Unpaid") stays grey. */
+td.status span {
+    padding: 4px 10px;
+    border: 1px solid #CBD5D0;
+    border-radius: 15px;
+    font-size: 12px;
+    color: #4A5D54;
+    background-color: #F1F4F2;
+}
+
+td.status[data-status="Active"] span,
+td.status[data-status="Paid"] span,
+td.status[data-status="Confirmed"] span,
+td.status[data-status="Resolved"] span,
+td.status[data-status="Completed"] span {
+    color: #166534;
+    background-color: #DCFCE7;
+    border-color: #86EFAC;
+}
+
+td.status[data-status="Blocked"] span,
+td.status[data-status="Rejected"] span,
+td.status[data-status="Cancelled"] span,
+td.status[data-status="Refunded"] span {
+    color: #991B1B;
+    background-color: #FEE2E2;
+    border-color: #FCA5A5;
+}
+
+td.status[data-status="Pending"] span,
+td.status[data-status="Maintenance"] span,
+td.status[data-status="Open"] span {
+    color: #92400E;
+    background-color: #FEF3C7;
+    border-color: #FCD34D;
+}
+
+td.status[data-status="Scheduled"] span,
+td.status[data-status="InProgress"] span {
+    color: #1E40AF;
+    background-color: #DBEAFE;
+    border-color: #93C5FD;
+}
+
+#message {
+    padding: 12px;
+    margin-bottom: 18px;
+    color: #5A3D05;
+    background-color: #FEF6E4;
+    border-left: 4px solid var(--amber);
+    border-radius: 0 5px 5px 0;
+    font-weight: bold;
+}
+
+#message:empty {
+    display: none;
+}
+
+@media (max-width: 700px) {
+    body {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+    }
+
+    nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .account {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 15px;
+    }
+
+    main {
+        padding: 15px;
+    }
+
+    section {
+        overflow-x: auto;
+    }
+}
+
+
+/* ================= Added for the PHP version ================= */
+
+/* Row buttons are a small form inside the last cell */
+.row-actions {
+    display: inline-flex;
+    gap: 4px;
+    justify-content: flex-end;
+}
+
+.row-actions button {
+    margin-left: 0;
+}
+
+.account form button {
+    width: 100%;
+}
+
+/* A link that looks like a button (e.g. "Clear filter") */
+.link {
+    color: var(--green);
+    font-size: 14px;
+    align-self: center;
+}
+
+/* Long forms with one field per line (settings, login) */
+.stacked-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 400px;
+}
+
+.stacked-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--muted);
+}
+
+/* Small grey text under a name, e.g. phone number */
+.sub {
+    display: block;
+    color: var(--grey);
+    font-size: 12px;
+}
+
+
+/* ================= Dashboard parts (admin and passenger) ================= */
+
+.welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 22px;
+  padding: 24px;
+  background-color: var(--green-dark);
+  color: white;
+  border-radius: 14px;
+}
+
+.welcome h2 {
+  margin: 0 0 4px;
+}
+
+.welcome p {
+  margin: 0;
+  color: #A9C7BA;
+}
+
+.quick-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.quick {
+  padding: 8px 14px;
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
+  border: 1px solid #4E7A6A;
+  border-radius: 20px;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.quick:hover {
+  background-color: var(--amber);
+  border-color: var(--amber);
+  color: var(--amber-text);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.stat {
+  display: block;
+  padding: 18px;
+  color: var(--text);
+  background-color: var(--card);
+  text-decoration: none;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.stat:hover {
+  border-color: var(--green);
+}
+
+.stat small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.stat strong {
+  display: block;
+  margin: 6px 0;
+  font-size: 32px;
+  color: var(--green-dark);
+}
+
+.stat span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Main content */
+.board {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.panel-head h3 {
+  margin: 0;
+}
+
+.see-all {
+  color: var(--green);
+  font-size: 14px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.see-all:hover {
+  text-decoration: underline;
+}
+
+.count {
+  padding: 4px 10px;
+  color: var(--amber-text);
+  background-color: var(--amber);
+  border-radius: 20px;
+  font-size: 13px;
+}
+.count.zero {
+  background-color: var(--grey);
+}
+
+.fleet-title {
+  margin-top: 24px;
+}
+
+.first-meter {
+  margin-top: 24px;
+}
+
+.meter {
+  margin-bottom: 14px;
+}
+
+.meter-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.meter-bar {
+  height: 10px;
+  background-color: var(--green-soft);
+  border-radius: 10px;
+}
+
+.meter-fill {
+  width: 0;
+  height: 10px;
+  background-color: var(--green);
+  border-radius: 10px;
+}
+
+.meter:hover .meter-fill {
+  background-color: var(--amber);
+}
+.todo-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.todo-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.todo-list li:hover {
+  background-color: var(--green-soft);
+}
+
+.todo-list label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.todo-list input {
+  cursor: pointer;
+}
+
+.todo-list a {
+  padding: 4px 10px;
+  color: var(--green);
+  border: 1px solid var(--green);
+  border-radius: 20px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.todo-list a:hover {
+  color: white;
+  background-color: var(--green);
+}
+
+.todo-list li.done label {
+  color: var(--grey);
+  text-decoration: line-through;
+}
+
+.todo-list li.done a {
+  opacity: 0.5;
+}
+
+@media (max-width: 1000px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .board {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .welcome {
+    padding: 18px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ================= Shared page parts (passenger and driver) ================= */
+
+/* Label / value list, e.g. "From   Dhaka" */
+.details {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 10px 16px;
+    margin: 0 0 20px;
+}
+
+.details dt {
+    color: var(--grey);
+    font-size: 14px;
+}
+
+.details dd {
+    margin: 0;
+    font-weight: bold;
+}
+
+/* Two cards side by side */
+.two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.badge {
+    padding: 4px 10px;
+    border: 1px solid var(--grey);
+    border-radius: 15px;
+    font-size: 12px;
+}
+
+.badge.dark {
+    background-color: var(--green);
+    border-color: var(--green);
+    color: white;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.button {
+    display: inline-block;
+    padding: 10px 15px;
+    color: white;
+    background-color: var(--green);
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.button:hover {
+    background-color: var(--green-hover);
+}
+
+.button.light {
+    color: var(--green);
+    background-color: white;
+    border: 1px solid var(--green);
+}
+
+.button.light:hover {
+    color: white;
+    background-color: var(--green);
+}
+
+@media (max-width: 1000px) {
+    .two-col {
+        grid-template-columns: 1fr;
+    }
+}
+
+.spaced {
+    margin-bottom: 16px;
+}
+
+.grow {
+    flex: 1;
+}
+
+/* Link-buttons inside table rows match the small row buttons */
+td .button {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+/* A small warning label, e.g. "Used before" next to a transaction ID */
+.flag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 8px;
+    color: #92400E;
+    background-color: #FEF3C7;
+    border: 1px dashed var(--amber);
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+/* Small number input inside a table row (fares) */
+td input[type="number"] {
+    width: 110px;
+    padding: 6px 8px;
+}
+
+/* Printing any panel page: hide the menu and forms, keep the content */
+@media print {
+    .sidebar, #message, .no-print, .row-actions, .actions {
+        display: none !important;
+    }
+
+    main {
+        padding: 0;
+    }
+
+    section {
+        border: none;
+        break-inside: avoid;
+    }
+}

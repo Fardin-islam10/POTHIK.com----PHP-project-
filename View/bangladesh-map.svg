@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+<!-- POTHIK route map of Bangladesh. Country outline: Natural Earth (public domain) via world-atlas. -->
+<title>POTHIK routes across Bangladesh</title>
+<defs>
+  <linearGradient id="landFill" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#1F7A57"/>
+    <stop offset="1" stop-color="#11503B"/>
+  </linearGradient>
+  <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#F59E0B" stop-opacity="0.35"/>
+    <stop offset="1" stop-color="#F59E0B" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="4" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+    <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000" flood-opacity="0.45"/>
+  </filter>
+</defs>
+<style>
+  .route { fill: none; stroke: #F59E0B; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 10; filter: url(#glow); animation: drive 1.4s linear infinite; }
+  .city { fill: #F59E0B; stroke: #06291F; stroke-width: 3; }
+  .pulse { fill: none; stroke: #F59E0B; stroke-width: 2.5; transform-origin: 409.2px 478.6px; animation: pulse 2.4s ease-out infinite; }
+  .pulse.two { animation-delay: 1.2s; }
+  text { font-family: Arial, Helvetica, sans-serif; fill: #E6F2EC; font-size: 17px; paint-order: stroke; stroke: #06291F; stroke-width: 5px; stroke-linejoin: round; }
+  .hub-label { font-size: 22px; font-weight: bold; fill: #ffffff; }
+  .title { font-size: 54px; font-weight: bold; letter-spacing: 8px; fill: #ffffff; }
+  .title tspan { fill: #F59E0B; }
+  .tag { font-size: 18px; letter-spacing: 3px; fill: #9FC2B3; }
+  .stat { font-size: 15px; fill: #9FC2B3; }
+  .num { font-weight: bold; fill: #F59E0B; font-size: 26px; }
+  @keyframes drive { to { stroke-dashoffset: -24; } }
+  @keyframes pulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(4.5); opacity: 0; } }
+</style>
+
+<!-- One solid colour, so the image blends into a #0B3D2E panel with no visible edge -->
+<rect width="800" height="1000" fill="#0B3D2E"/>
+
+<text class="title" x="400" y="92" text-anchor="middle">P<tspan>O</tspan>THIK</text>
+<text class="tag" x="400" y="126" text-anchor="middle">CONNECTING ALL 8 DIVISIONS</text>
+
+<path d="M262.8,679.4L263.2,668.5L262.4,658.2L254.3,630.7L248.5,616.7L249.2,612.1L248.8,610.3L246.5,592L243,580.9L241.1,568.9L249.6,551.8L246.1,549L236.4,546.7L227.5,543.9L225.2,539.4L229.1,522.5L224.4,516L217.8,509.3L215.9,506.6L213.6,503.1L210.5,494.6L216.7,476.8L224.8,456L226.4,448L227.9,434.3L228.3,428.9L227.5,423.8L218.6,417.9L203.1,415.4L192.3,410.3L185.7,402.7L180.2,399.6L173.7,401.9L165.1,399L158.1,391.4L151.9,382.1L152.7,377.8L154.3,372.1L165.5,348.2L169.8,347.3L179.5,351.9L183.3,352.1L189.5,342.6L198.5,315.6L211.2,315.6L222.5,316.6L229.9,317.8L237.6,317L245.4,314.7L249.6,311.4L251.9,307.1L251.2,303.4L241.5,298.2L238,294.5L235.3,283.7L232.2,279.6L213.6,279L203.5,274L198.1,269.6L188.8,254.7L176.8,243.9L165.5,241.2L160.9,237.7L158.5,232.1L160.1,224L163.6,216.5L165.9,208.2L174.8,197.4L185.3,187.8L190.3,181.3L196.9,174.4L197.7,170.5L196.5,166.3L191.1,162.1L187.2,160.7L186.8,158.1L189.2,150.8L194.6,150L205.4,156.5L216.3,166.9L222.9,176.3L222.9,183.6L227.1,184.9L231.4,185.1L238.8,188.4L246.1,187.4L250.8,189.2L253.9,188.6L255,184.4L251.6,178.2L248.8,173.6L251.9,169.2L255.4,168.4L259.3,169.4L264.3,173.4L268.2,181.7L269,194.4L277.1,205.9L288.4,214.2L296.9,218L307.4,220.7L316.3,218L320.9,210.1L319,202.8L320.2,196.3L323.6,192.8L329.5,193L333.7,198.2L345.7,225.7L343.4,237.9L346.1,271.3L343,293.2L343.4,298L345,301.7L346.9,303.2L350.4,303.2L365.1,307.3L377.5,311.9L391.9,316L412,319.3L424.4,318L431,318L443.4,319.1L476.7,317.2L503.9,316.8L515.1,319.9L524,321.1L554.6,318.9L585.7,317.8L602.3,324.9L620.5,336.2L630.6,344.7L632.5,349.4L631.4,353.5L627.9,355.8L621.7,356L607.4,350.4L604.6,352.1L605,363.4L604.6,365.1L601.5,375.1L592.6,398L591.1,408L589.1,410.7L587.2,412.1L580.2,412.5L574.8,414.2L572.9,417.9L569.4,425.4L567,433.2L563.6,435.7L555.8,431.4L550.8,432L544.6,433.8L538.4,438.2L534.1,443.7L529.1,445.5L514.7,444.5L512,445.3L510.1,449.2L508.5,454.1L497.3,465.6L493,484.2L489.9,496.2L490.3,505.6L500,529.8L506.6,561.4L508.9,564.6L511.2,565.6L512,565L512,558.3L512.4,550.4L515.5,548.6L519.4,550.2L523.3,557.1L527.5,569.7L532.2,574.6L539.1,576L547.3,573.2L553.5,567.5L555.8,561.2L554.3,549.2L553.9,540L557.4,531.5L571.3,518.4L573.6,514.6L572.5,503.6L572.5,493.2L577.9,492.5L584.9,494.2L593.8,489.1L596.5,489.1L600.4,494.4L606.6,493.6L611.2,516L616.3,535.7L616.3,545.3L617,565.4L619,581.9L622.5,585.7L626.3,594.5L630.2,604.8L632.9,610.5L634.9,629.1L637.6,642.4L640.7,684.6L641.9,692.7L643,697.1L643,735.6L644.2,751.9L647.3,765.5L648.1,770.5L644.6,774.7L641.5,775.5L638.4,768.9L631,764.1L620.1,758.7L615.9,755.1L610.1,756.5L602.7,764.5L599.6,772.1L600.8,782.6L603.1,793L608.5,798.8L608.9,805.4L610.8,813.8L613.6,821.6L615.1,830L613.2,830L607,819.4L601.2,807.8L586,785.8L581.4,746.2L581,726.7L570.9,703.8L563.9,671.9L561.2,663.7L564.7,653.4L565.5,649.5L563.6,650.3L558.1,655.6L551.5,642.8L547.3,631.5L529.5,607.8L524.4,597.3L524,587.2L516.7,597.3L506.2,604.6L495.7,615.5L488.8,618.8L466.7,620.8L453.9,606.2L435.7,570.7L432.9,562.6L435.3,541.6L431,521.9L431,511.3L429.8,504.4L426.7,506L425.2,510.7L426,518L424.8,524.3L408.9,523.1L393.8,520.3L407,530.7L420.9,533.1L428.3,542.5L429.5,549.8L429.1,557.9L421.7,563.8L415.1,567.3L416.3,575.2L424.4,584.7L414.3,587.6L412,593.9L411.6,602.6L416.7,610.5L418.6,616.3L417.4,621.6L422.1,627.5L429.1,639.6L431,648.1L428.3,660.2L424.4,664.9L418.2,669.5L403.1,684.6L395.7,702L389.5,710L381.8,711.4L379.1,707.8L372.5,703.4L372.5,694.9L374.4,688.3L387.2,671.9L380.2,674.2L372.1,678.8L360.1,687.5L355.8,676.8L353.5,666.7L353.5,654.4L363.2,636L351.9,645.1L348.8,656.6L350.4,670.1L348.8,679.6L344.6,692.1L338.8,699.6L329.1,704.4L324.8,711.8L318.2,717.3L318.2,706.4L316.3,692.1L309.3,658.2L307.8,665.5L311.2,686.5L311.2,700.2L305.8,711L295.4,722.5L287.2,724.1L282.6,722.5L275.2,715.3L267.4,705L265.9,688.5ZM488.8,669.9L477.1,678L481,629.7L489.5,647.7L491.9,657.4ZM532.6,645.7L527.5,649.1L522.9,646.3L516.7,635L519.8,620.6L521.7,618.4L524.4,623L528.7,633.1L531.4,640.8ZM448.4,679.8L429.8,683.8L420.2,682.6L438,652.1L437.6,638.4L434.9,627.3L425.6,618.4L425.2,611.9L420.9,603.2L419,592.8L429.1,589.6L437.2,595.5L438.4,598.7L439.9,607.2L444.2,615.9L458.1,633.7L458.1,644.9L454.3,671.5ZM566.7,709.6L562.8,719.1L560.8,712.2L562.4,703.6L563.9,698.8L565.1,698.8L567.4,703.8ZM574.8,747.2L568.2,747.8L565.1,744.4L566.7,739.6L564.7,723.9L570.1,722.3L572.9,722.5L574.8,726.9L576,735.4ZM434.1,578L435.7,583.1L429.8,580.1L425.2,576.6L422.5,571.9L427.1,569.5Z" fill="url(#landFill)" stroke="#4FA884" stroke-width="2" stroke-linejoin="round" filter="url(#shadow)"/>
+
+<circle cx="409.2" cy="478.6" r="90" fill="url(#halo)"/>
+<path class="route" style="animation-delay:-0.00s" d="M409.2,478.6 Q449,593.2 556.8,648.7"/>
+<path class="route" style="animation-delay:-0.37s" d="M409.2,478.6 Q513.2,445.9 566,350.4"/>
+<path class="route" style="animation-delay:-0.74s" d="M409.2,478.6 Q325.2,406.4 214.6,412.1"/>
+<path class="route" style="animation-delay:-1.11s" d="M409.2,478.6 Q339.6,516.4 315.3,591.7"/>
+<path class="route" style="animation-delay:-1.48s" d="M409.2,478.6 Q380,542.3 402.9,608.6"/>
+<path class="route" style="animation-delay:-1.85s" d="M409.2,478.6 Q393.9,339.5 286.8,249.3"/>
+<path class="route" style="animation-delay:-2.22s" d="M409.2,478.6 Q431.8,423.5 410.1,368"/>
+<path class="route" style="animation-delay:-2.59s" d="M409.2,478.6 Q439.4,651.9 580.8,756.6"/>
+
+<circle class="city" cx="556.8" cy="648.7" r="7"/>
+<circle class="city" cx="566" cy="350.4" r="7"/>
+<circle class="city" cx="214.6" cy="412.1" r="7"/>
+<circle class="city" cx="315.3" cy="591.7" r="7"/>
+<circle class="city" cx="402.9" cy="608.6" r="7"/>
+<circle class="city" cx="286.8" cy="249.3" r="7"/>
+<circle class="city" cx="410.1" cy="368" r="7"/>
+<circle class="city" cx="580.8" cy="756.6" r="7"/>
+
+<circle class="pulse" cx="409.2" cy="478.6" r="10"/>
+<circle class="pulse two" cx="409.2" cy="478.6" r="10"/>
+<circle cx="409.2" cy="478.6" r="11" fill="#ffffff" stroke="#F59E0B" stroke-width="5"/>
+<text class="hub-label" x="427.2" y="464.6">Dhaka</text>
+<text x="542.8" y="653.7" text-anchor="end">Chattogram</text>
+<text x="580" y="355.4" text-anchor="start">Sylhet</text>
+<text x="228.6" y="417.1" text-anchor="start">Rajshahi</text>
+<text x="329.3" y="596.7" text-anchor="start">Khulna</text>
+<text x="416.9" y="613.6" text-anchor="start">Barishal</text>
+<text x="300.8" y="254.3" text-anchor="start">Rangpur</text>
+<text x="424.1" y="373" text-anchor="start">Mymensingh</text>
+<text x="566.8" y="761.6" text-anchor="end">Cox's Bazar</text>
+
+<text class="num" x="200" y="930" text-anchor="middle">8</text>
+<text class="stat" x="200" y="956" text-anchor="middle">divisions</text>
+<text class="num" x="400" y="930" text-anchor="middle">8</text>
+<text class="stat" x="400" y="956" text-anchor="middle">routes from Dhaka</text>
+<text class="num" x="600" y="930" text-anchor="middle">24/7</text>
+<text class="stat" x="600" y="956" text-anchor="middle">online booking</text>
+</svg>

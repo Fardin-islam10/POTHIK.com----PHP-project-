@@ -1,0 +1,169 @@
+/* Login and register pages: one big card.
+   Left half = the Bangladesh route map, right half = the form. */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  color: #1C2B24;
+  background-color: #EAF1EC;
+}
+
+/* The card: 760px wide. The map takes the left 380px, the form sits in the right 380px. */
+.login-box {
+  position: relative;
+  width: 760px;
+  min-height: 470px;
+  padding: 34px 34px 26px 414px;   /* 380px map + 34px space */
+  background-color: white;
+  border-radius: 18px;
+  box-shadow: 0 20px 50px rgba(11, 61, 46, 0.25);
+  overflow: hidden;
+
+  /* Keep the form in the middle of the card, top to bottom */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* The map fills the left half. "contain" shows the whole map;
+   the green behind it is the same colour as the map's own background. */
+.login-box::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 380px;
+  background: #0B3D2E url("bangladesh-map.svg") center / contain no-repeat;
+}
+
+/* POTHIK: hidden on laptops because the map already shows it (see phones below) */
+h1 {
+  display: none;
+  margin: 0 0 16px;
+  text-align: center;
+  color: #0B3D2E;
+  letter-spacing: 1px;
+}
+
+/* "Welcome back" / "Create your account" */
+h2 {
+  margin: 0;
+  font-size: 26px;
+  color: #0B3D2E;
+}
+
+/* One short line under the heading */
+.subtitle {
+  margin: 6px 0 24px;
+  text-align: left;
+  color: #5E7268;
+  font-size: 14px;
+}
+
+label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 9px 11px;
+  margin-bottom: 12px;
+  border: 1px solid #CBD5D0;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #0F7A55;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  background-color: #0F7A55;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #0B5F42;
+}
+
+/* Error or info message, e.g. "Wrong email or password." */
+#message {
+  margin: 0 0 14px;
+  color: #92400E;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+#message:empty {
+  display: none;
+}
+
+p {
+  text-align: center;
+  font-size: 14px;
+}
+
+a {
+  color: #0F7A55;
+  font-weight: bold;
+}
+
+/* Small grey note under a field, e.g. "Drivers only." on the register page */
+.hint {
+  text-align: left;
+  margin-top: -8px;
+  color: #5E7268;
+  font-size: 13px;
+}
+
+/* Phones and small windows: hide the map, the form uses the whole card */
+@media (max-width: 820px) {
+  .login-box {
+    width: 100%;
+    max-width: 400px;
+    min-height: 0;
+    padding: 30px 26px 22px;
+    border-top: 5px solid #0F7A55;
+  }
+
+  .login-box::before {
+    display: none;
+  }
+
+  /* No map on phones, so show the POTHIK name above the form */
+  h1 {
+    display: block;
+  }
+
+  h2,
+  .subtitle {
+    text-align: center;
+  }
+
+  h2 {
+    font-size: 20px;
+  }
+}
