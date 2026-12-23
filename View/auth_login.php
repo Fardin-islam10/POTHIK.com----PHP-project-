@@ -8,7 +8,7 @@
 </head>
 <body>
     <div class="login-box">
-        <h1>POTHIK</h1>  <!-- shown on phones only; the map shows the name on bigger screens -->
+        <h1>POTHIK</h1>
         <h2>Welcome back</h2>
         <p class="subtitle">Log in to manage your trips and bookings.</p>
 

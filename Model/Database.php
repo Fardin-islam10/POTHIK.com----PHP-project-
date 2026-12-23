@@ -1,8 +1,4 @@
 <?php
-/**
- * Database connection wrapper (PDO).
- * XAMPP default: host "localhost", db "bahon", user "root", empty password.
- */
 class Database {
     private static $pdo = null;
 
@@ -37,9 +33,6 @@ class Database {
         return self::connect()->lastInsertId();
     }
 
-    // Run $work as one transaction: all of its queries are saved together, or none
-    // are if it throws. Returns whatever $work returns.
-    // Don't redirect (exit) inside $work; return a result and redirect afterwards.
     public static function transaction(callable $work) {
         $pdo = self::connect();
         $pdo->beginTransaction();
@@ -54,7 +47,6 @@ class Database {
     }
 }
 
-// Convenience wrapper kept for simplicity across models.
 function query($sql, $params = []) {
     return Database::query($sql, $params);
 }

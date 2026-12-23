@@ -71,14 +71,8 @@ class Booking {
         return $taken;
     }
 
-    // Book seats only if they are still free, safe against two passengers
-    // booking at the same moment. Returns ["id" => booking id] or ["error" => message].
     public static function createIfSeatsFree($passengerId, $tripId, array $seats, $fare) {
         return Database::transaction(function () use ($passengerId, $tripId, $seats, $fare) {
-            // Lock this trip's row (needs InnoDB, MySQL's default). Another booking
-            // (or a cancel) for the same trip waits here until we commit. The seat
-            // read below runs after we hold the lock, so it sees anything the other
-            // booking saved, and nobody else can book this trip until we finish.
             $open = query(
                 "SELECT status = 'Scheduled' AND departure > NOW() FROM trips WHERE id = ? FOR UPDATE",
                 [$tripId]
@@ -117,7 +111,6 @@ class Booking {
         query("UPDATE bookings SET status = 'Confirmed' WHERE id = ? AND status = 'Pending'", [$id]);
     }
 
-    // Cancel every open booking on a trip. Returns how many were cancelled.
     public static function cancelForTrip($tripId) {
         return query(
             "UPDATE bookings SET status = 'Cancelled' WHERE trip_id = ? AND status <> 'Cancelled'",

@@ -1,7 +1,3 @@
-<?php
-// Start of every panel page.
-// Passed by Controller::render(): $title, optional $css
-?>
 <!DOCTYPE html>
 <html lang="en">
 <head>

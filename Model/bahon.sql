@@ -1,19 +1,7 @@
--- POTHIK database (the database itself is still named "bahon")
--- Import in phpMyAdmin (Import tab) or run:  mysql -u root < bahon.sql
--- Running it again deletes and recreates everything.
---
--- Test logins (all use the password 123456):
---   admin@pothik.com.bd         Admin
---   sabbir.ahmed@pothik.com.bd  Accounts
---   karim.mia@pothik.com.bd     Driver
---   rahim.uddin@gmail.com      Passenger
-
 DROP DATABASE IF EXISTS bahon;
 CREATE DATABASE bahon CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE bahon;
 
-
--- Everyone who can log in. Drivers also have a phone and license.
 CREATE TABLE users (
     id          INT AUTO_INCREMENT PRIMARY KEY,
     name        VARCHAR(100) NOT NULL,
@@ -58,7 +46,7 @@ CREATE TABLE bookings (
     passenger_id  INT NOT NULL,
     trip_id       INT NOT NULL,
     seats         INT NOT NULL,
-    seat_numbers  VARCHAR(200) NOT NULL,       -- e.g. "1A, 1B"
+    seat_numbers  VARCHAR(200) NOT NULL,
     amount        DECIMAL(10, 2) NOT NULL,
     status        ENUM('Pending', 'Confirmed', 'Cancelled') NOT NULL DEFAULT 'Pending',
     created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -66,25 +54,22 @@ CREATE TABLE bookings (
     FOREIGN KEY (trip_id)      REFERENCES trips(id)
 ) AUTO_INCREMENT = 1001;
 
--- Passengers add payments; the accounts team checks them (Paid / Rejected)
--- and refunds paid bookings that were cancelled.
 CREATE TABLE payments (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     booking_id      INT NOT NULL,
     amount          DECIMAL(10, 2) NOT NULL,
     method          ENUM('bKash', 'Nagad', 'Rocket', 'Card', 'Cash') NOT NULL,
-    transaction_id  VARCHAR(50),                       -- empty for Cash
+    transaction_id  VARCHAR(50),
     status          ENUM('Pending', 'Paid', 'Rejected', 'Refunded') NOT NULL DEFAULT 'Pending',
-    checked_by      INT,                               -- accounts staff who marked it Paid / Rejected
+    checked_by      INT,
     checked_at      DATETIME,
-    refund_fee      DECIMAL(10, 2) NOT NULL DEFAULT 0, -- kept by the company when refunded
+    refund_fee      DECIMAL(10, 2) NOT NULL DEFAULT 0,
     refunded_at     DATETIME,
     created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (booking_id) REFERENCES bookings(id),
     FOREIGN KEY (checked_by) REFERENCES users(id)
 ) AUTO_INCREMENT = 2001;
 
--- Money the company spends. vehicle_id is set for fuel / maintenance of one bus.
 CREATE TABLE expenses (
     id           INT AUTO_INCREMENT PRIMARY KEY,
     type         ENUM('Fuel', 'Maintenance', 'Salary', 'Toll', 'Office', 'Other') NOT NULL,
@@ -115,20 +100,15 @@ CREATE TABLE notices (
     created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Always exactly one row (id = 1).
 CREATE TABLE settings (
     id             INT PRIMARY KEY,
     company_name   VARCHAR(100) NOT NULL,
     support_phone  VARCHAR(20) NOT NULL,
     cancel_hours   INT NOT NULL,
     max_seats      INT NOT NULL,
-    cancel_fee     INT NOT NULL DEFAULT 10       -- % kept when a paid booking is refunded
+    cancel_fee     INT NOT NULL DEFAULT 10
 );
 
-
--- ================= Sample data =================
-
--- Password for every sample user: 123456
 SET @pw = '$2y$10$Jiog0OqgnyOnFTKZ9W9Dpu1oB6EoLa.PidVk12cGTdjKaAkkd2cui';
 
 INSERT INTO users (name, email, password, role, phone, license_no, status) VALUES
@@ -158,7 +138,6 @@ INSERT INTO routes (from_place, to_place, fare) VALUES
 ('Dhaka',     'Cox''s Bazar', 1500),
 ('Dhaka',     'Rajshahi',    750);
 
--- Trip times are based on the day you import, so the dashboard always has "today" trips.
 INSERT INTO trips (route_id, vehicle_id, driver_id, departure, status) VALUES
 (1, 2, 4, TIMESTAMP(CURDATE(), '08:00:00'),                       'Completed'),
 (3, 1, 3, TIMESTAMP(CURDATE(), '09:30:00'),                       'InProgress'),
@@ -176,8 +155,6 @@ INSERT INTO bookings (passenger_id, trip_id, seats, seat_numbers, amount, status
 (11, 3, 1, '2C',           50, 'Pending'),
 (9,  6, 1, '4A',         1500, 'Cancelled');
 
--- 2006 reuses the transaction ID of 2001, so the accounts team sees a duplicate warning.
--- 2007 is a paid booking whose trip was cancelled, so it waits for a refund.
 INSERT INTO payments (booking_id, amount, method, transaction_id, status, checked_by, checked_at, refund_fee, refunded_at, created_at) VALUES
 (1001, 2400, 'bKash',  'BK8F3K2L9Q', 'Paid',     2, NOW() - INTERVAL 1 DAY, 0,   NULL,                   NOW() - INTERVAL 1 DAY),
 (1002,  850, 'Nagad',  'NG77TR5521', 'Paid',     2, NOW() - INTERVAL 1 DAY, 0,   NULL,                   NOW() - INTERVAL 1 DAY),

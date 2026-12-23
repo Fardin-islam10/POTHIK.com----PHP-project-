@@ -1,5 +1,4 @@
 <?php
-// Left menu. Shows the links for the logged-in user's role.
 
 $menus = [
     "Admin" => [

@@ -96,10 +96,6 @@ class Trip {
         query("UPDATE trips SET status = ? WHERE id = ?", [$status, $id]);
     }
 
-    // Cancel a trip and all its bookings together. Paid bookings then show up on
-    // the accounts Refunds page, with no fee because the company cancelled.
-    // Returns the number of bookings cancelled, or false if the trip can't be
-    // cancelled now (missing, or already Completed / Cancelled).
     public static function cancel($id) {
         return Database::transaction(function () use ($id) {
             $changed = query(

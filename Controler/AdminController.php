@@ -231,8 +231,6 @@ class AdminController extends Controller {
                 $this->redirectTo("admin/trips", "Trip assigned.");
             }
 
-            // Cancelling also cancels the trip's bookings, so it can't use the
-            // generic row-button handler (that only changes the trip row).
             if (($_POST["do"] ?? "") == "Cancel") {
                 $name = post("name");
                 $cancelled = Trip::cancel((int) ($_POST["id"] ?? 0));

@@ -1,6 +1,3 @@
-// Shared JavaScript for all panel pages.
-
-// Ask before buttons with data-confirm, e.g. Delete and Cancel.
 let confirmButtons = document.querySelectorAll("[data-confirm]");
 
 for (let i = 0; i < confirmButtons.length; i++) {
@@ -15,7 +12,6 @@ for (let i = 0; i < confirmButtons.length; i++) {
     });
 }
 
-// Filter dropdowns reload the page as soon as you pick something.
 let filters = document.querySelectorAll(".filter");
 
 for (let i = 0; i < filters.length; i++) {
@@ -24,7 +20,6 @@ for (let i = 0; i < filters.length; i++) {
     });
 }
 
-// Seat picker (passenger booking page): show how many seats are picked and the total.
 let seatPicker = document.querySelector(".seat-picker");
 
 if (seatPicker != null) {
@@ -41,8 +36,6 @@ if (seatPicker != null) {
     }
 }
 
-// Register page: show the License field only when "Driver" is chosen.
-// (Without JavaScript the field just stays visible, so drivers can still register.)
 let roleSelect = document.getElementById("role");
 let driverOnly = document.getElementById("driver-only");
 

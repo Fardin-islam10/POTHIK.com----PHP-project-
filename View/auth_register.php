@@ -8,7 +8,7 @@
 </head>
 <body>
     <div class="login-box">
-        <h1>POTHIK</h1>  <!-- shown on phones only; the map shows the name on bigger screens -->
+        <h1>POTHIK</h1>
         <h2>Create your account</h2>
         <p class="subtitle">Book bus seats across Bangladesh.</p>
 
@@ -28,7 +28,6 @@
                 <option <?= $role == "Driver" ? "selected" : "" ?>>Driver</option>
             </select>
 
-            <!-- Shown only when "Driver" is chosen (see views/main.js) -->
             <div id="driver-only">
                 <label for="license">License no.</label>
                 <input type="text" id="license" name="license" value="<?= e($license) ?>">

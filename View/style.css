@@ -1,20 +1,17 @@
-
-/* ================= Colours: forest green =================
-   Change a colour here and it changes on every page. */
 :root {
-    --green-dark: #0B3D2E;   /* sidebar, welcome banner, big numbers */
-    --green-line: #14533F;   /* sidebar hover and lines */
-    --green: #0F7A55;        /* buttons, links, active things */
-    --green-hover: #0B5F42;  /* button hover */
-    --green-soft: #EAF1EC;   /* form strips, table headers */
-    --amber: #F59E0B;        /* highlights: active menu item, counters */
-    --amber-text: #3A2A05;   /* text on amber */
-    --red: #B42318;          /* delete / cancel buttons */
-    --page: #F5F7F4;         /* page background */
-    --text: #1C2B24;         /* normal text */
-    --grey: #5E7268;         /* small and muted text */
+    --green-dark: #0B3D2E;
+    --green-line: #14533F;
+    --green: #0F7A55;
+    --green-hover: #0B5F42;
+    --green-soft: #EAF1EC;
+    --amber: #F59E0B;
+    --amber-text: #3A2A05;
+    --red: #B42318;
+    --page: #F5F7F4;
+    --text: #1C2B24;
+    --grey: #5E7268;
     --muted: #5E7268;
-    --border: #DDE6E0;       /* card and table lines */
+    --border: #DDE6E0;
     --card: #ffffff;
 }
 
@@ -102,7 +99,6 @@ main {
     padding: 30px;
 }
 
-/* Plain links inside pages (buttons and chips keep their own colours) */
 main a {
     color: var(--green);
 }
@@ -236,8 +232,6 @@ td.empty:last-child {
     text-align: center;
 }
 
-/* Status badges: green = done/OK, amber = waiting, red = stopped, blue = on the road.
-   Anything else (e.g. "Unpaid") stays grey. */
 td.status span {
     padding: 4px 10px;
     border: 1px solid #CBD5D0;
@@ -327,10 +321,6 @@ td.status[data-status="InProgress"] span {
     }
 }
 
-
-/* ================= Added for the PHP version ================= */
-
-/* Row buttons are a small form inside the last cell */
 .row-actions {
     display: inline-flex;
     gap: 4px;
@@ -345,14 +335,12 @@ td.status[data-status="InProgress"] span {
     width: 100%;
 }
 
-/* A link that looks like a button (e.g. "Clear filter") */
 .link {
     color: var(--green);
     font-size: 14px;
     align-self: center;
 }
 
-/* Long forms with one field per line (settings, login) */
 .stacked-form {
     display: flex;
     flex-direction: column;
@@ -369,15 +357,11 @@ td.status[data-status="InProgress"] span {
     color: var(--muted);
 }
 
-/* Small grey text under a name, e.g. phone number */
 .sub {
     display: block;
     color: var(--grey);
     font-size: 12px;
 }
-
-
-/* ================= Dashboard parts (admin and passenger) ================= */
 
 .welcome {
   display: flex;
@@ -462,7 +446,6 @@ td.status[data-status="InProgress"] span {
   font-size: 13px;
 }
 
-/* Main content */
 .board {
   display: grid;
   grid-template-columns: 2fr 1fr;
@@ -612,9 +595,6 @@ td.status[data-status="InProgress"] span {
   }
 }
 
-/* ================= Shared page parts (passenger and driver) ================= */
-
-/* Label / value list, e.g. "From   Dhaka" */
 .details {
     display: grid;
     grid-template-columns: 160px 1fr;
@@ -632,7 +612,6 @@ td.status[data-status="InProgress"] span {
     font-weight: bold;
 }
 
-/* Two cards side by side */
 .two-col {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -697,13 +676,11 @@ td.status[data-status="InProgress"] span {
     flex: 1;
 }
 
-/* Link-buttons inside table rows match the small row buttons */
 td .button {
     padding: 6px 12px;
     font-size: 13px;
 }
 
-/* A small warning label, e.g. "Used before" next to a transaction ID */
 .flag {
     display: inline-block;
     margin-left: 6px;
@@ -716,13 +693,11 @@ td .button {
     font-weight: bold;
 }
 
-/* Small number input inside a table row (fares) */
 td input[type="number"] {
     width: 110px;
     padding: 6px 8px;
 }
 
-/* Printing any panel page: hide the menu and forms, keep the content */
 @media print {
     .sidebar, #message, .no-print, .row-actions, .actions {
         display: none !important;
