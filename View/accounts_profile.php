@@ -4,13 +4,13 @@
 
         <form method="post" class="stacked-form">
             <label>Full name
-                <input type="text" name="name" value="<?= e($user["name"]) ?>">
+                <input type="text" name="name" value="<?php echo e($user["name"]); ?>">
             </label>
             <label>Phone
-                <input type="text" name="phone" value="<?= e($user["phone"]) ?>" placeholder="01XXXXXXXXX">
+                <input type="text" name="phone" value="<?php echo e($user["phone"]); ?>" placeholder="01XXXXXXXXX">
             </label>
             <label>Email
-                <input type="email" value="<?= e($user["email"]) ?>" disabled>
+                <input type="email" value="<?php echo e($user["email"]); ?>" disabled>
             </label>
             <button type="submit" name="save_details">Save details</button>
         </form>
@@ -19,14 +19,14 @@
     <section>
         <h3>Account</h3>
         <dl class="details">
-            <dt>Staff ID</dt>           <dd>A-<?= $user["id"] ?></dd>
+            <dt>Staff ID</dt>           <dd>A-<?php echo $user["id"]; ?></dd>
             <dt>Role</dt>               <dd>Accounts</dd>
-            <dt>Payments checked</dt>   <dd><?= $checked ?></dd>
-            <dt>Expenses added</dt>     <dd><?= $added ?></dd>
+            <dt>Payments checked</dt>   <dd><?php echo $checked; ?></dd>
+            <dt>Expenses added</dt>     <dd><?php echo $added; ?></dd>
         </dl>
 
         <h3>Change password</h3>
-        <form method="post" class="stacked-form">
+        <form method="post" class="stacked-form" onsubmit="return checkForm(this)">
             <label>Current password
                 <input type="password" name="current">
             </label>

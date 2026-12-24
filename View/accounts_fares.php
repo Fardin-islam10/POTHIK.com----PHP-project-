@@ -14,13 +14,13 @@
         <tbody>
             <?php foreach ($routes as $route): ?>
                 <tr>
-                    <td><?= e($route["from_place"]) ?> → <?= e($route["to_place"]) ?></td>
-                    <td><?= $route["seats_sold"] ?></td>
-                    <td><?= money($route["fare"]) ?></td>
+                    <td><?php echo e($route["from_place"]); ?> → <?php echo e($route["to_place"]); ?></td>
+                    <td><?php echo $route["seats_sold"]; ?></td>
+                    <td><?php echo money($route["fare"]); ?></td>
                     <td>
                         <form method="post" class="row-actions">
-                            <input type="hidden" name="id" value="<?= $route["id"] ?>">
-                            <input type="number" name="fare" min="1" step="1" value="<?= (int) $route["fare"] ?>">
+                            <input type="hidden" name="id" value="<?php echo $route["id"]; ?>">
+                            <input type="number" name="fare" min="1" step="1" value="<?php echo (int) $route["fare"]; ?>">
                             <button class="small">Save</button>
                         </form>
                     </td>

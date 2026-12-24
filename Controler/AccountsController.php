@@ -5,7 +5,7 @@ class AccountsController extends Controller {
     }
 
     private function numberOf($sql, $params = []) {
-        return (float) query($sql, $params)->fetchColumn();
+        return (float) query($sql, $params)->fetch_column();
     }
 
     public function dashboard() {
@@ -62,10 +62,13 @@ class AccountsController extends Controller {
     public function payments() {
         $me = $this->user();
 
-        if ($this->isPost()) {
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $id = (int) ($_POST["id"] ?? 0);
-            $do = $_POST["do"] ?? "";
-            $back = "accounts/payments" . (isset($_GET["status"]) ? "?status=" . urlencode($_GET["status"]) : "");
+            $do = trim($_POST["do"] ?? "");
+            $back = "accounts/payments";
+            if (isset($_GET["status"])) {
+                $back = $back . "?status=" . urlencode($_GET["status"]);
+            }
 
             $payment = Payment::find($id);
 
@@ -106,7 +109,7 @@ class AccountsController extends Controller {
         $settings = Setting::get();
         $fee_percent = (int) $settings["cancel_fee"];
 
-        if ($this->isPost()) {
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $id = (int) ($_POST["id"] ?? 0);
             $no_fee = isset($_POST["no_fee"]);
 
@@ -117,14 +120,21 @@ class AccountsController extends Controller {
             }
 
             $trip_cancelled = Booking::isTripCancelled($payment["booking_id"]);
-            $fee = ($no_fee || $trip_cancelled) ? 0 : round($payment["amount"] * $fee_percent / 100);
+            if ($no_fee || $trip_cancelled) {
+                $fee = 0;
+            } else {
+                $fee = round($payment["amount"] * $fee_percent / 100);
+            }
             $back = $payment["amount"] - $fee;
 
             Payment::markRefunded($id, $fee, $me["id"]);
-            $this->redirectTo(
-                "accounts/refunds",
-                "PAY-$id refunded: " . money($back) . " back to the passenger" . ($fee > 0 ? ", " . money($fee) . " fee kept." : ".")
-            );
+            $done = "PAY-$id refunded: " . money($back) . " back to the passenger";
+            if ($fee > 0) {
+                $done = $done . ", " . money($fee) . " fee kept.";
+            } else {
+                $done = $done . ".";
+            }
+            $this->redirectTo("accounts/refunds", $done);
         }
 
         $this->render("accounts_refunds", [
@@ -139,7 +149,10 @@ class AccountsController extends Controller {
         $me = $this->user();
         $types = ["Fuel", "Maintenance", "Salary", "Toll", "Office", "Other"];
 
-        $month = $_GET["month"] ?? date("Y-m");
+        $month = date("Y-m");
+        if (isset($_GET["month"])) {
+            $month = $_GET["month"];
+        }
         if (!preg_match('/^\d{4}-\d{2}$/', $month)) {
             $month = date("Y-m");
         }
@@ -147,28 +160,40 @@ class AccountsController extends Controller {
         if (!in_array($type, $types)) {
             $type = "";
         }
-        $back = "accounts/expenses?month=$month" . ($type ? "&type=" . urlencode($type) : "");
+        $back = "accounts/expenses?month=$month";
+        if ($type != "") {
+            $back = $back . "&type=" . urlencode($type);
+        }
 
-        if ($this->isPost()) {
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
             if (isset($_POST["add"])) {
-                $new_type = post("type");
-                $amount = (float) post("amount");
-                $vehicle_id = (int) post("vehicle");
-                $description = post("description");
-                $date = post("date");
+                $new_type = trim($_POST["type"] ?? "");
+                $amount = (float) trim($_POST["amount"] ?? "");
+                $vehicle_id = (int) ($_POST["vehicle"] ?? 0);
+                $description = trim($_POST["description"] ?? "");
+                $date = trim($_POST["date"] ?? "");
 
+                $errors = [];
                 if (!in_array($new_type, $types)) {
-                    $this->redirectTo($back, "Please choose the expense type.");
+                    $errors[] = "Please choose the expense type.";
                 } elseif ($amount <= 0) {
-                    $this->redirectTo($back, "Amount must be a number above 0.");
+                    $errors[] = "Amount must be a number above 0.";
                 } elseif ($description == "") {
-                    $this->redirectTo($back, "Please add a short description.");
+                    $errors[] = "Please add a short description.";
                 } elseif ($date == "" || $date > date("Y-m-d")) {
-                    $this->redirectTo($back, "Please choose a date that is not in the future.");
+                    $errors[] = "Please choose a date that is not in the future.";
                 }
 
-                Expense::create($new_type, $amount, $vehicle_id ?: null, $description, $date, $me["id"]);
-                $this->redirectTo($back, "Expense added: " . money($amount) . " for $new_type.");
+                if (empty($errors)) {
+                    if ($vehicle_id == 0) {
+                        $vehicle_id = null;
+                    }
+                    $expense = new Expense($new_type, $amount, $vehicle_id, $description, $date, $me["id"]);
+                    Expense::create($expense);
+                    $this->redirectTo($back, "Expense added: " . money($amount) . " for $new_type.");
+                }
+
+                $this->redirectTo($back, implode(" ", $errors));
             }
 
             $this->redirectTo($back, handle_row_button("expenses"));
@@ -189,23 +214,28 @@ class AccountsController extends Controller {
     }
 
     public function fares() {
-        if ($this->isPost()) {
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $id = (int) ($_POST["id"] ?? 0);
-            $fare = (float) post("fare");
+            $fare = (float) trim($_POST["fare"] ?? "");
 
             $route = Route::find($id);
             if (!$route) {
                 $this->redirectTo("accounts/fares", "Route not found.");
             }
+            $errors = [];
             if ($fare <= 0) {
-                $this->redirectTo("accounts/fares", "Fare must be a number above 0.");
+                $errors[] = "Fare must be a number above 0.";
             }
 
-            Route::updateFare($id, $fare);
-            $this->redirectTo(
-                "accounts/fares",
-                "Fare for {$route["from_place"]} → {$route["to_place"]} changed from " . money($route["fare"]) . " to " . money($fare) . "."
-            );
+            if (empty($errors)) {
+                Route::updateFare($id, $fare);
+                $this->redirectTo(
+                    "accounts/fares",
+                    "Fare for {$route["from_place"]} → {$route["to_place"]} changed from " . money($route["fare"]) . " to " . money($fare) . "."
+                );
+            }
+
+            $this->redirectTo("accounts/fares", implode(" ", $errors));
         }
 
         $this->render("accounts_fares", [
@@ -215,8 +245,14 @@ class AccountsController extends Controller {
     }
 
     public function reports() {
-        $from = $_GET["from"] ?? date("Y-m-01");
-        $to = $_GET["to"] ?? date("Y-m-d");
+        $from = date("Y-m-01");
+        if (isset($_GET["from"])) {
+            $from = $_GET["from"];
+        }
+        $to = date("Y-m-d");
+        if (isset($_GET["to"])) {
+            $to = $_GET["to"];
+        }
         if (!strtotime($from) || !strtotime($to) || $from > $to) {
             $from = date("Y-m-01");
             $to = date("Y-m-d");
@@ -244,20 +280,20 @@ class AccountsController extends Controller {
              WHERE $in_range AND payments.status IN ('Paid', 'Refunded')
              GROUP BY routes.id ORDER BY total DESC",
             $range
-        )->fetchAll();
+        )->fetch_all(MYSQLI_ASSOC);
 
         $by_method = query(
             "SELECT method AS name, COUNT(*) AS payments, SUM($income) AS total
              FROM payments WHERE $in_range AND status IN ('Paid', 'Refunded')
              GROUP BY method ORDER BY total DESC",
             $range
-        )->fetchAll();
+        )->fetch_all(MYSQLI_ASSOC);
 
         $by_type = query(
             "SELECT type AS name, COUNT(*) AS items, SUM(amount) AS total
              FROM expenses WHERE spent_on BETWEEN ? AND ? GROUP BY type ORDER BY total DESC",
             $range
-        )->fetchAll();
+        )->fetch_all(MYSQLI_ASSOC);
 
         $per_bus = query(
             "SELECT vehicles.number, vehicles.type,
@@ -269,7 +305,7 @@ class AccountsController extends Controller {
                               WHERE expenses.vehicle_id = vehicles.id AND spent_on BETWEEN ? AND ?), 0) AS costs
              FROM vehicles ORDER BY vehicles.number",
             [$from, $to, $from, $to]
-        )->fetchAll();
+        )->fetch_all(MYSQLI_ASSOC);
 
         $methods = ["Cash", "bKash", "Nagad", "Rocket", "Card"];
         $daily = [];
@@ -278,7 +314,7 @@ class AccountsController extends Controller {
              FROM payments WHERE $in_range AND status IN ('Paid', 'Refunded')
              GROUP BY day, method HAVING total > 0 ORDER BY day DESC",
             $range
-        )->fetchAll();
+        )->fetch_all(MYSQLI_ASSOC);
         foreach ($rows as $row) {
             $daily[$row["day"]][$row["method"]] = $row["total"];
         }
@@ -303,20 +339,30 @@ class AccountsController extends Controller {
     public function profile() {
         $me = $this->user();
 
-        if ($this->isPost()) {
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
             if (isset($_POST["save_details"])) {
-                $name = post("name");
-                $phone = post("phone");
+                $name = trim($_POST["name"] ?? "");
+                $phone = trim($_POST["phone"] ?? "");
 
+                $errors = [];
                 if ($name == "") {
-                    $this->redirectTo("accounts/profile", "Please fill your name.");
-                } elseif ($phone != "" && !preg_match('/^01[0-9]{9}$/', str_replace("-", "", $phone))) {
-                    $this->redirectTo("accounts/profile", "Phone must be 11 digits and start with 01.");
+                    $errors[] = "Please fill your name.";
+                } elseif (name_error($name) !== "") {
+                    $errors[] = name_error($name);
+                } elseif ($phone != "" && phone_error($phone) !== "") {
+                    $errors[] = phone_error($phone);
                 }
 
-                User::updateProfile($me["id"], $name, $phone ?: null);
-                $_SESSION["user"]["name"] = $name;
-                $this->redirectTo("accounts/profile", "Profile updated.");
+                if (empty($errors)) {
+                    if ($phone == "") {
+                        $phone = null;
+                    }
+                    User::updateProfile($me["id"], $name, $phone);
+                    $_SESSION["user"]["name"] = $name;
+                    $this->redirectTo("accounts/profile", "Profile updated.");
+                }
+
+                $this->redirectTo("accounts/profile", implode(" ", $errors));
             }
 
             if (isset($_POST["save_password"])) {
@@ -326,16 +372,21 @@ class AccountsController extends Controller {
 
                 $hash = User::passwordHash($me["id"]);
 
+                $errors = [];
                 if (!password_verify($current, $hash)) {
-                    $this->redirectTo("accounts/profile", "Current password is wrong.");
-                } elseif (strlen($new) < 6) {
-                    $this->redirectTo("accounts/profile", "New password must be at least 6 characters.");
+                    $errors[] = "Current password is wrong.";
+                } elseif (password_error($new) !== "") {
+                    $errors[] = password_error($new);
                 } elseif ($new != $confirm) {
-                    $this->redirectTo("accounts/profile", "New passwords do not match.");
+                    $errors[] = "New passwords do not match.";
                 }
 
-                User::updatePassword($me["id"], password_hash($new, PASSWORD_DEFAULT));
-                $this->redirectTo("accounts/profile", "Password changed.");
+                if (empty($errors)) {
+                    User::updatePassword($me["id"], password_hash($new, PASSWORD_DEFAULT));
+                    $this->redirectTo("accounts/profile", "Password changed.");
+                }
+
+                $this->redirectTo("accounts/profile", implode(" ", $errors));
             }
         }
 

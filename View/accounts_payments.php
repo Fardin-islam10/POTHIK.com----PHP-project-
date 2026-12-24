@@ -3,10 +3,10 @@
 
     <form method="get" class="inline-form filter-form">
         <input type="hidden" name="url" value="accounts/payments">
-        <select name="status" class="filter">
+        <select name="status" class="filter" onchange="this.form.submit()">
             <option value="">All statuses</option>
             <?php foreach ($statuses as $s): ?>
-                <option <?= $s == $status ? "selected" : "" ?>><?= $s ?></option>
+                <option <?php if ($s == $status) echo "selected"; ?>><?php echo $s; ?></option>
             <?php endforeach; ?>
         </select>
     </form>
@@ -30,35 +30,35 @@
             <?php foreach ($payments as $payment): ?>
                 <tr>
                     <td>
-                        PAY-<?= $payment["id"] ?>
-                        <span class="sub"><?= date("j M, H:i", strtotime($payment["created_at"])) ?></span>
+                        PAY-<?php echo $payment["id"]; ?>
+                        <span class="sub"><?php echo date("j M, H:i", strtotime($payment["created_at"])); ?></span>
                     </td>
                     <td>
-                        <?= e($payment["passenger"]) ?>
-                        <span class="sub"><?= e($payment["phone"]) ?></span>
+                        <?php echo e($payment["passenger"]); ?>
+                        <span class="sub"><?php echo e($payment["phone"]); ?></span>
                     </td>
                     <td>
-                        BK-<?= $payment["booking_id"] ?> · <?= e($payment["booking_status"]) ?>
-                        <span class="sub"><?= e($payment["route"]) ?></span>
+                        BK-<?php echo $payment["booking_id"]; ?> · <?php echo e($payment["booking_status"]); ?>
+                        <span class="sub"><?php echo e($payment["route"]); ?></span>
                     </td>
-                    <td><?= e($payment["method"]) ?></td>
+                    <td><?php echo e($payment["method"]); ?></td>
                     <td>
-                        <?= e($payment["transaction_id"] ?? "—") ?>
+                        <?php echo e($payment["transaction_id"] ?? "—"); ?>
                         <?php if ($payment["same_trx"] > 0): ?>
                             <span class="flag">Used before</span>
                         <?php endif; ?>
                     </td>
-                    <td><?= money($payment["amount"]) ?></td>
-                    <?= status_cell($payment["status"]) ?>
+                    <td><?php echo money($payment["amount"]); ?></td>
+                    <?php echo status_cell($payment["status"]); ?>
                     <td>
                         <?php if ($payment["status"] == "Pending"): ?>
                             <form method="post" class="row-actions">
-                                <input type="hidden" name="id" value="<?= $payment["id"] ?>">
+                                <input type="hidden" name="id" value="<?php echo $payment["id"]; ?>">
                                 <button class="small" name="do" value="paid">Mark paid</button>
-                                <button class="small danger" name="do" value="reject" data-confirm="Reject PAY-<?= $payment["id"] ?>?">Reject</button>
+                                <button class="small danger" name="do" value="reject" onclick="return askFirst(this)" data-confirm="Reject PAY-<?php echo $payment["id"]; ?>?">Reject</button>
                             </form>
                         <?php elseif ($payment["checker"]): ?>
-                            <span class="sub">by <?= e($payment["checker"]) ?>, <?= date("j M", strtotime($payment["checked_at"])) ?></span>
+                            <span class="sub">by <?php echo e($payment["checker"]); ?>, <?php echo date("j M", strtotime($payment["checked_at"])); ?></span>
                         <?php endif; ?>
                     </td>
                 </tr>
