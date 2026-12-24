@@ -6,24 +6,24 @@
         <select name="from">
             <option value="">From anywhere</option>
             <?php foreach ($places as $place): ?>
-                <option <?= $place == $from ? "selected" : "" ?>><?= e($place) ?></option>
+                <option <?php if ($place == $from) echo "selected"; ?>><?php echo e($place); ?></option>
             <?php endforeach; ?>
         </select>
         <select name="to">
             <option value="">To anywhere</option>
             <?php foreach ($places as $place): ?>
-                <option <?= $place == $to ? "selected" : "" ?>><?= e($place) ?></option>
+                <option <?php if ($place == $to) echo "selected"; ?>><?php echo e($place); ?></option>
             <?php endforeach; ?>
         </select>
-        <input type="date" name="date" value="<?= e($date) ?>" min="<?= date("Y-m-d") ?>">
+        <input type="date" name="date" value="<?php echo e($date); ?>" min="<?php echo date("Y-m-d"); ?>">
         <button type="submit">Search</button>
         <?php if ($searching): ?>
-            <a class="link" href="<?= url('passengers/search-trips') ?>">Show all</a>
+            <a class="link" href="<?php echo url('passengers/search-trips'); ?>">Show all</a>
         <?php endif; ?>
     </form>
 
     <?php if ($error != ""): ?>
-        <p class="empty"><?= e($error) ?></p>
+        <p class="empty"><?php echo e($error); ?></p>
     <?php endif; ?>
 
     <table>
@@ -40,14 +40,14 @@
         <tbody>
             <?php foreach ($trips as $trip): ?>
                 <tr>
-                    <td><?= e($trip["from_place"]) ?> → <?= e($trip["to_place"]) ?></td>
-                    <td><?= trip_time($trip["departure"]) ?></td>
-                    <td><?= e($trip["vehicle_type"]) ?></td>
-                    <td><?= $trip["seats_left"] ?> / <?= $trip["seats"] ?></td>
-                    <td><?= money($trip["fare"]) ?></td>
+                    <td><?php echo e($trip["from_place"]); ?> → <?php echo e($trip["to_place"]); ?></td>
+                    <td><?php echo trip_time($trip["departure"]); ?></td>
+                    <td><?php echo e($trip["vehicle_type"]); ?></td>
+                    <td><?php echo $trip["seats_left"]; ?> / <?php echo $trip["seats"]; ?></td>
+                    <td><?php echo money($trip["fare"]); ?></td>
                     <td>
                         <?php if ($trip["seats_left"] > 0): ?>
-                            <a class="button" href="<?= url('passengers/book?trip=' . $trip['id']) ?>">Choose seats</a>
+                            <a class="button" href="<?php echo url('passengers/book?trip=' . $trip['id']); ?>">Choose seats</a>
                         <?php else: ?>
                             <span class="sub">Full</span>
                         <?php endif; ?>

@@ -36,7 +36,11 @@ class PassengerController extends Controller {
             }
         }
 
-        $next = count($upcoming) > 0 ? end($upcoming) : null;
+        if (count($upcoming) > 0) {
+            $next = end($upcoming);
+        } else {
+            $next = null;
+        }
 
         $this->render("passengers_dashboard", [
             "title"      => "Dashboard",
@@ -66,7 +70,11 @@ class PassengerController extends Controller {
             $error = "Journey date can't be in the past.";
         }
 
-        $trips = $error == "" ? Trip::search($from, $to, $date) : [];
+        if ($error == "") {
+            $trips = Trip::search($from, $to, $date);
+        } else {
+            $trips = [];
+        }
 
         $this->render("passengers_search_trips", [
             "title"     => "Search trips",
@@ -96,37 +104,47 @@ class PassengerController extends Controller {
         $all_seats = [];
         for ($i = 0; $i < $trip["seats"]; $i++) {
             $row = intdiv($i, 4) + 1;
-            $letter = "ABCD"[$i % 4];
+            $letters = ["A", "B", "C", "D"];
+            $letter = $letters[$i % 4];
             $all_seats[] = $row . $letter;
         }
 
         $taken = Booking::takenSeats($trip_id);
 
-        if ($this->isPost()) {
-            $picked = $_POST["seats"] ?? [];
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $here = "passengers/book?trip=$trip_id";
 
+            $picked = $_POST["seats"] ?? [];
+
+            $errors = [];
             if (!is_array($picked) || count($picked) == 0) {
-                $this->redirectTo($here, "Please pick at least one seat.");
-            }
-            foreach ($picked as $seat) {
-                if (!is_string($seat) || !in_array($seat, $all_seats, true)) {
-                    $this->redirectTo($here, "Please pick seats from the seat map.");
+                $errors["seats"] = "Please pick at least one seat.";
+            } else {
+                foreach ($picked as $seat) {
+                    if (!in_array($seat, $all_seats, true)) {
+                        $errors["seats"] = "Please pick seats from the seat map.";
+                    }
                 }
             }
-            // The same seat sent twice must not be booked (and charged) twice.
-            $picked = array_values(array_unique($picked));
-            if (count($picked) > $max_seats) {
-                $this->redirectTo($here, "You can book at most $max_seats seats at a time.");
+
+            if (empty($errors)) {
+                $picked = array_values(array_unique($picked));
+                if (count($picked) > $max_seats) {
+                    $errors["seats"] = "You can book at most $max_seats seats at a time.";
+                }
             }
 
-            // Checks the seats again with the trip locked, then books them.
-            $result = Booking::createIfSeatsFree($me["id"], $trip_id, $picked, $trip["fare"]);
-            if (isset($result["error"])) {
-                $this->redirectTo($here, $result["error"]);
+            if (empty($errors)) {
+                $result = Booking::createIfSeatsFree($me["id"], $trip_id, $picked, $trip["fare"]);
+
+                if (isset($result["error"])) {
+                    $errors["seats"] = $result["error"];
+                } else {
+                    $this->redirectTo("passengers/payment?id={$result["id"]}", "Seats booked. Please pay to confirm your booking.");
+                }
             }
 
-            $this->redirectTo("passengers/payment?id={$result["id"]}", "Seats booked. Please pay to confirm your booking.");
+            $this->redirectTo($here, implode(" ", $errors));
         }
 
         $this->render("passengers_book", [
@@ -146,7 +164,7 @@ class PassengerController extends Controller {
         $settings = Setting::get();
         $cancel_hours = (int) $settings["cancel_hours"];
 
-        if ($this->isPost()) {
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $id = (int) ($_POST["id"] ?? 0);
             $booking = Booking::findForPassenger($id, $me["id"]);
 
@@ -215,25 +233,29 @@ class PassengerController extends Controller {
         $chosen = "";
         $transaction = "";
 
-        if ($this->isPost()) {
-            $chosen = post("method");
-            $transaction = strtoupper(post("transaction"));
-            $error = "";
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
+            $chosen = trim($_POST["method"] ?? "");
+            $transaction = strtoupper(trim($_POST["transaction"] ?? ""));
+            $errors = [];
 
             if (!in_array($chosen, $methods)) {
-                $error = "Please choose a payment method.";
+                $errors[] = "Please choose a payment method.";
             } elseif ($chosen != "Cash" && strlen($transaction) < 6) {
-                $error = "Please enter the transaction ID (at least 6 characters).";
+                $errors[] = "Please enter the transaction ID (at least 6 characters).";
             } elseif ($chosen != "Cash" && Payment::transactionUsed($transaction)) {
-                $error = "This transaction ID has already been used. Please check it.";
+                $errors[] = "This transaction ID has already been used. Please check it.";
             }
 
-            if ($error == "") {
-                Payment::create($id, $booking["amount"], $chosen, $chosen == "Cash" ? null : $transaction);
+            if (empty($errors)) {
+                if ($chosen == "Cash") {
+                    $transaction = null;
+                }
+                $payment = new Payment($id, $booking["amount"], $chosen, $transaction);
+                Payment::create($payment);
                 $this->redirectTo("passengers/ticket?id=$id", "Payment sent. Our accounts team will check it soon.");
             }
 
-            $_SESSION["message"] = $error;
+            $_SESSION["message"] = implode(" ", $errors);
         }
 
         $this->render("passengers_payment", [
@@ -256,7 +278,10 @@ class PassengerController extends Controller {
             $this->redirectTo("passengers/my-bookings", "Booking not found.");
         }
 
-        $payment = $booking["payment_status"] ?? "Unpaid";
+        $payment = $booking["payment_status"];
+        if ($payment == null) {
+            $payment = "Unpaid";
+        }
         $can_pay = $booking["status"] != "Cancelled" && in_array($payment, ["Unpaid", "Rejected", "Refunded"]);
 
         $this->render("passengers_ticket", [
@@ -273,18 +298,24 @@ class PassengerController extends Controller {
     public function complaints() {
         $me = $this->user();
 
-        if ($this->isPost()) {
-            $subject = post("subject");
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
+            $subject = trim($_POST["subject"] ?? "");
 
+            $errors = [];
             if (strlen($subject) < 10) {
-                $this->redirectTo("passengers/complaints", "Please describe the problem (at least 10 characters).");
+                $errors[] = "Please describe the problem (at least 10 characters).";
             }
             if (strlen($subject) > 200) {
-                $this->redirectTo("passengers/complaints", "Please keep it under 200 characters.");
+                $errors[] = "Please keep it under 200 characters.";
             }
 
-            Complaint::create($me["id"], $subject);
-            $this->redirectTo("passengers/complaints", "Complaint sent. We will look into it.");
+            if (empty($errors)) {
+                $complaint = new Complaint($me["id"], $subject);
+                Complaint::create($complaint);
+                $this->redirectTo("passengers/complaints", "Complaint sent. We will look into it.");
+            }
+
+            $this->redirectTo("passengers/complaints", implode(" ", $errors));
         }
 
         $this->render("passengers_complaints", [
@@ -297,20 +328,27 @@ class PassengerController extends Controller {
     public function profile() {
         $me = $this->user();
 
-        if ($this->isPost()) {
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
             if (isset($_POST["save_details"])) {
-                $name = post("name");
-                $phone = post("phone");
+                $name = trim($_POST["name"] ?? "");
+                $phone = trim($_POST["phone"] ?? "");
 
+                $errors = [];
                 if ($name == "" || $phone == "") {
-                    $this->redirectTo("passengers/profile", "Please fill name and phone.");
-                } elseif (!preg_match('/^01[0-9]{9}$/', str_replace("-", "", $phone))) {
-                    $this->redirectTo("passengers/profile", "Phone must be 11 digits and start with 01.");
+                    $errors[] = "Please fill name and phone.";
+                } elseif (name_error($name) !== "") {
+                    $errors[] = name_error($name);
+                } elseif (phone_error($phone) !== "") {
+                    $errors[] = phone_error($phone);
                 }
 
-                User::updateProfile($me["id"], $name, $phone);
-                $_SESSION["user"]["name"] = $name;
-                $this->redirectTo("passengers/profile", "Profile updated.");
+                if (empty($errors)) {
+                    User::updateProfile($me["id"], $name, $phone);
+                    $_SESSION["user"]["name"] = $name;
+                    $this->redirectTo("passengers/profile", "Profile updated.");
+                }
+
+                $this->redirectTo("passengers/profile", implode(" ", $errors));
             }
 
             if (isset($_POST["save_password"])) {
@@ -320,16 +358,21 @@ class PassengerController extends Controller {
 
                 $hash = User::passwordHash($me["id"]);
 
+                $errors = [];
                 if (!password_verify($current, $hash)) {
-                    $this->redirectTo("passengers/profile", "Current password is wrong.");
-                } elseif (strlen($new) < 6) {
-                    $this->redirectTo("passengers/profile", "New password must be at least 6 characters.");
+                    $errors[] = "Current password is wrong.";
+                } elseif (password_error($new) !== "") {
+                    $errors[] = password_error($new);
                 } elseif ($new != $confirm) {
-                    $this->redirectTo("passengers/profile", "New passwords do not match.");
+                    $errors[] = "New passwords do not match.";
                 }
 
-                User::updatePassword($me["id"], password_hash($new, PASSWORD_DEFAULT));
-                $this->redirectTo("passengers/profile", "Password changed.");
+                if (empty($errors)) {
+                    User::updatePassword($me["id"], password_hash($new, PASSWORD_DEFAULT));
+                    $this->redirectTo("passengers/profile", "Password changed.");
+                }
+
+                $this->redirectTo("passengers/profile", implode(" ", $errors));
             }
         }
 

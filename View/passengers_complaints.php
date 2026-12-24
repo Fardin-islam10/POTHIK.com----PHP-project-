@@ -1,7 +1,7 @@
 <section>
     <h2>Complaints</h2>
 
-    <form method="post" class="inline-form">
+    <form method="post" class="inline-form" onsubmit="return checkForm(this)">
         <input type="text" name="subject" maxlength="200" placeholder="What went wrong? e.g. Bus left 40 minutes late" class="grow">
         <button type="submit">Send</button>
     </form>
@@ -17,9 +17,9 @@
         <tbody>
             <?php foreach ($complaints as $complaint): ?>
                 <tr>
-                    <td><?= e($complaint["subject"]) ?></td>
-                    <td><?= date("Y-m-d", strtotime($complaint["created_at"])) ?></td>
-                    <?= status_cell($complaint["status"]) ?>
+                    <td><?php echo e($complaint["subject"]); ?></td>
+                    <td><?php echo date("Y-m-d", strtotime($complaint["created_at"])); ?></td>
+                    <?php echo status_cell($complaint["status"]); ?>
                 </tr>
             <?php endforeach; ?>
 
