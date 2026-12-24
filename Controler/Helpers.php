@@ -16,10 +16,10 @@ function url($path = "") {
     $path = ltrim($path, "/");
 
     if (strpos($path, "views/") === 0) {
-        return ($base === "" ? "" : $base) . "/" . $path;
+        return ($base === "" ? "" : $base) . "/View/" . substr($path, 6);
     }
 
-    $entry = ($base === "" ? "" : $base) . "/controller/index.php";
+    $entry = ($base === "" ? "" : $base) . "/Controler/index.php";
     if ($path === "") {
         return $entry;
     }

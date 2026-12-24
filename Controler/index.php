@@ -1,12 +1,12 @@
 <?php
 
-require_once __DIR__ . "/../models/Database.php";
+require_once __DIR__ . "/../Model/Database.php";
 require_once __DIR__ . "/Helpers.php";
 require_once __DIR__ . "/Controller.php";
 
 spl_autoload_register(function ($class) {
     $paths = [
-        __DIR__ . "/../models/$class.php",
+        __DIR__ . "/../Model/$class.php",
         __DIR__ . "/$class.php",
     ];
     foreach ($paths as $path) {
@@ -28,7 +28,7 @@ if ($route === "") {
 }
 
 $route = trim($route, "/");
-if ($route === "" || $route === "index.php" || $route === "controller" || $route === "controller/index.php") {
+if ($route === "" || $route === "index.php" || $route === "Controler" || $route === "Controler/index.php") {
     $route = "auth/login";
 }
 
@@ -40,6 +40,7 @@ $routes = [
     "auth/login"             => ["AuthController", "login"],
     "auth/register"          => ["AuthController", "register"],
     "auth/logout"            => ["AuthController", "logout"],
+    "auth/check-email"       => ["AuthController", "checkEmail"],
 
     "admin/dashboard"        => ["AdminController", "dashboard"],
     "admin/users"            => ["AdminController", "users"],

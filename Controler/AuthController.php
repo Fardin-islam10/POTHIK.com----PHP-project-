@@ -64,6 +64,8 @@ class AuthController extends Controller {
                 $message = "Please fill in all fields.";
             } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $message = "Please enter a valid email.";
+            } elseif (!preg_match('/^01[0-9]{9}$/', str_replace("-", "", $phone))) {
+                $message = "Phone must be 11 digits and start with 01.";
             } elseif ($role != "Passenger" && $role != "Driver") {
                 $message = "Please choose Passenger or Driver.";
             } elseif ($role == "Driver" && $license == "") {
@@ -101,6 +103,14 @@ class AuthController extends Controller {
             "license" => $license,
             "role"    => $role,
         ]);
+    }
+
+    // Ajax: the register page asks if an email is taken. Replies with JSON.
+    public function checkEmail() {
+        $email = strtolower(trim($_GET["email"] ?? ""));
+
+        header("Content-Type: application/json");
+        echo json_encode(["taken" => User::emailExists($email)]);
     }
 
     public function logout() {

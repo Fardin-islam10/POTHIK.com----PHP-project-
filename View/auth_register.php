@@ -12,12 +12,13 @@
         <h2>Create your account</h2>
         <p class="subtitle">Book bus seats across Bangladesh.</p>
 
-        <form method="post">
+        <form method="post" id="register-form" data-check-url="<?= url('auth/check-email') ?>">
             <label for="name">Full name</label>
             <input type="text" id="name" name="name" value="<?= e($name) ?>" required>
 
             <label for="email">Email</label>
             <input type="email" id="email" name="email" value="<?= e($email) ?>" required>
+            <p id="email-status" class="hint"></p>
 
             <label for="phone">Phone</label>
             <input type="text" id="phone" name="phone" value="<?= e($phone) ?>" required>
