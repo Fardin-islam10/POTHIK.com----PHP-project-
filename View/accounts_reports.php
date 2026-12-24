@@ -1,0 +1,130 @@
+<section class="spaced">
+    <h2>Financial report</h2>
+
+    <form method="get" class="inline-form no-print">
+        <input type="hidden" name="url" value="accounts/reports">
+        <label class="sub">From <input type="date" name="from" value="<?= e($from) ?>"></label>
+        <label class="sub">To <input type="date" name="to" value="<?= e($to) ?>"></label>
+        <button type="submit">Show report</button>
+        <a class="link" href="<?= url('accounts/reports?from=' . date('Y-m-d') . '&to=' . date('Y-m-d')) ?>">Today</a>
+        <a class="link" href="<?= url('accounts/reports') ?>">This month</a>
+        <button type="button" class="danger" onclick="window.print()">Print</button>
+    </form>
+
+    <p class="sub"><?= date("j F Y", strtotime($from)) ?> to <?= date("j F Y", strtotime($to)) ?></p>
+</section>
+
+<div class="stats">
+    <div class="stat">
+        <small>Income (BDT)</small>
+        <strong><?= number_format($total_income) ?></strong>
+        <span>paid tickets + kept fees</span>
+    </div>
+    <div class="stat">
+        <small>Expenses (BDT)</small>
+        <strong><?= number_format($total_expenses) ?></strong>
+        <span>all types</span>
+    </div>
+    <div class="stat">
+        <small>Profit (BDT)</small>
+        <strong><?= number_format($profit) ?></strong>
+        <span><?= $profit >= 0 ? "income − expenses" : "loss" ?></span>
+    </div>
+    <div class="stat">
+        <small>Refunded (BDT)</small>
+        <strong><?= number_format($refunded) ?></strong>
+        <span>returned to passengers</span>
+    </div>
+</div>
+
+<div class="two-col spaced">
+    <section>
+        <h3>Income by route</h3>
+        <table>
+            <thead><tr><th>Route</th><th>Payments</th><th>Income</th></tr></thead>
+            <tbody>
+                <?php foreach ($by_route as $row): ?>
+                    <tr><td><?= e($row["name"]) ?></td><td><?= $row["payments"] ?></td><td><?= money($row["total"]) ?></td></tr>
+                <?php endforeach; ?>
+                <?php if (count($by_route) == 0): ?>
+                    <tr><td colspan="3" class="empty">No income in this period.</td></tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
+
+        <h3>Income by payment method</h3>
+        <table>
+            <thead><tr><th>Method</th><th>Payments</th><th>Income</th></tr></thead>
+            <tbody>
+                <?php foreach ($by_method as $row): ?>
+                    <tr><td><?= e($row["name"]) ?></td><td><?= $row["payments"] ?></td><td><?= money($row["total"]) ?></td></tr>
+                <?php endforeach; ?>
+                <?php if (count($by_method) == 0): ?>
+                    <tr><td colspan="3" class="empty">No income in this period.</td></tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h3>Expenses by type</h3>
+        <table>
+            <thead><tr><th>Type</th><th>Items</th><th>Total</th></tr></thead>
+            <tbody>
+                <?php foreach ($by_type as $row): ?>
+                    <tr><td><?= e($row["name"]) ?></td><td><?= $row["items"] ?></td><td><?= money($row["total"]) ?></td></tr>
+                <?php endforeach; ?>
+                <?php if (count($by_type) == 0): ?>
+                    <tr><td colspan="3" class="empty">No expenses in this period.</td></tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
+
+        <h3>Profit per bus</h3>
+        <table>
+            <thead><tr><th>Vehicle</th><th>Income</th><th>Costs</th><th>Profit</th></tr></thead>
+            <tbody>
+                <?php foreach ($per_bus as $row): ?>
+                    <tr>
+                        <td><?= e($row["number"]) ?> <span class="sub"><?= e($row["type"]) ?></span></td>
+                        <td><?= money($row["income"]) ?></td>
+                        <td><?= money($row["costs"]) ?></td>
+                        <td><b><?= ($row["income"] - $row["costs"]) < 0 ? "−" : "" ?><?= money(abs($row["income"] - $row["costs"])) ?></b></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </section>
+</div>
+
+<section>
+    <h3>Daily closing</h3>
+    <p class="sub">Money taken each day by method. The Cash column is what the counter should hand over.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <?php foreach ($methods as $method): ?>
+                    <th><?= $method ?></th>
+                <?php endforeach; ?>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($daily as $day => $amounts): ?>
+                <tr>
+                    <td><?= date("D, j M Y", strtotime($day)) ?></td>
+                    <?php foreach ($methods as $method): ?>
+                        <td><?= isset($amounts[$method]) ? money($amounts[$method]) : "—" ?></td>
+                    <?php endforeach; ?>
+                    <td><b><?= money(array_sum($amounts)) ?></b></td>
+                </tr>
+            <?php endforeach; ?>
+
+            <?php if (count($daily) == 0): ?>
+                <tr><td colspan="<?= count($methods) + 2 ?>" class="empty">No money taken in this period.</td></tr>
+            <?php endif; ?>
+        </tbody>
+    </table>
+</section>
