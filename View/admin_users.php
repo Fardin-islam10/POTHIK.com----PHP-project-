@@ -1,7 +1,7 @@
 <section>
     <h2>Users</h2>
 
-    <form method="post" class="inline-form">
+    <form method="post" class="inline-form" onsubmit="return checkForm(this)">
         <input type="text" name="name" placeholder="Name">
         <input type="email" name="email" placeholder="Email">
         <input type="password" name="password" placeholder="Password">
@@ -14,10 +14,10 @@
 
     <form method="get" class="inline-form filter-form">
         <input type="hidden" name="url" value="admin/users">
-        <select name="role" class="filter">
+        <select name="role" class="filter" onchange="this.form.submit()">
             <option value="">All roles</option>
             <?php foreach ($roles as $r): ?>
-                <option <?= $r == $role ? "selected" : "" ?>><?= $r ?></option>
+                <option <?php if ($r == $role) echo "selected"; ?>><?php echo $r; ?></option>
             <?php endforeach; ?>
         </select>
     </form>
@@ -35,15 +35,15 @@
         <tbody>
             <?php foreach ($users as $user): ?>
                 <tr>
-                    <td><?= e($user["name"]) ?></td>
-                    <td><?= e($user["email"]) ?></td>
-                    <td><?= e($user["role"]) ?></td>
-                    <?= status_cell($user["status"]) ?>
+                    <td><?php echo e($user["name"]); ?></td>
+                    <td><?php echo e($user["email"]); ?></td>
+                    <td><?php echo e($user["role"]); ?></td>
+                    <?php echo status_cell($user["status"]); ?>
                     <td>
                         <?php if ($user["id"] == $me["id"]): ?>
                             <span class="sub">This is you</span>
                         <?php else: ?>
-                            <?= row_buttons("users", $user["id"], $user["status"], $user["name"]) ?>
+                            <?php echo row_buttons("users", $user["id"], $user["status"], $user["name"]); ?>
                         <?php endif; ?>
                     </td>
                 </tr>

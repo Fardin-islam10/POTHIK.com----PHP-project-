@@ -3,10 +3,10 @@
 
     <form method="get" class="inline-form filter-form">
         <input type="hidden" name="url" value="admin/bookings">
-        <select name="status" class="filter">
+        <select name="status" class="filter" onchange="this.form.submit()">
             <option value="">All statuses</option>
             <?php foreach ($statuses as $s): ?>
-                <option <?= $s == $status ? "selected" : "" ?>><?= $s ?></option>
+                <option <?php if ($s == $status) echo "selected"; ?>><?php echo $s; ?></option>
             <?php endforeach; ?>
         </select>
     </form>
@@ -27,16 +27,16 @@
             <?php foreach ($bookings as $booking): ?>
                 <?php $code = "BK-" . $booking["id"]; ?>
                 <tr>
-                    <td><?= $code ?></td>
-                    <td><?= e($booking["passenger"]) ?></td>
+                    <td><?php echo $code; ?></td>
+                    <td><?php echo e($booking["passenger"]); ?></td>
                     <td>
-                        <?= e($booking["route"]) ?>
-                        <span class="sub"><?= date("Y-m-d H:i", strtotime($booking["departure"])) ?></span>
+                        <?php echo e($booking["route"]); ?>
+                        <span class="sub"><?php echo date("Y-m-d H:i", strtotime($booking["departure"])); ?></span>
                     </td>
-                    <td><?= e($booking["seats"]) ?></td>
-                    <td><?= money($booking["amount"]) ?></td>
-                    <?= status_cell($booking["status"]) ?>
-                    <td><?= row_buttons("bookings", $booking["id"], $booking["status"], $code) ?></td>
+                    <td><?php echo e($booking["seats"]); ?></td>
+                    <td><?php echo money($booking["amount"]); ?></td>
+                    <?php echo status_cell($booking["status"]); ?>
+                    <td><?php echo row_buttons("bookings", $booking["id"], $booking["status"], $code); ?></td>
                 </tr>
             <?php endforeach; ?>
 

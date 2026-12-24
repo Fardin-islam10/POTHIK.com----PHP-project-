@@ -1,5 +1,5 @@
 </main>
 
-<script src="<?= url('views/main.js') ?>"></script>
+<script src="<?php echo url('View/main.js'); ?>"></script>
 </body>
 </html>

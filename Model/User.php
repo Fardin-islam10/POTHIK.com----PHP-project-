@@ -1,28 +1,44 @@
 <?php
 class User {
+    private $name;
+    private $email;
+    private $phone;
+    private $role;
+    private $license;
+
+    public function __construct($name, $email, $phone, $role, $license) {
+        $this->name = $name;
+        $this->email = $email;
+        $this->phone = $phone;
+        $this->role = $role;
+        $this->license = $license;
+    }
+
+    public function getName() { return $this->name; }
+    public function getEmail() { return $this->email; }
+    public function getPhone() { return $this->phone; }
+    public function getRole() { return $this->role; }
+    public function getLicense() { return $this->license; }
+
     public static function findByEmail($email) {
-        return query("SELECT * FROM users WHERE email = ?", [$email])->fetch();
+        $result = query("SELECT * FROM users WHERE email = ?", [$email]);
+        return $result->fetch_assoc();
     }
 
     public static function find($id) {
-        return query("SELECT * FROM users WHERE id = ?", [$id])->fetch();
+        $result = query("SELECT * FROM users WHERE id = ?", [$id]);
+        return $result->fetch_assoc();
     }
 
     public static function emailExists($email) {
-        return (bool) query("SELECT id FROM users WHERE email = ?", [$email])->fetch();
+        $result = query("SELECT id FROM users WHERE email = ?", [$email]);
+        return (bool) $result->fetch_assoc();
     }
 
-    public static function create($name, $email, $passwordHash, $role, $phone = null, $license = null, $status = "Active") {
+    public static function create($user, $passwordHash, $status) {
         query(
             "INSERT INTO users (name, email, password, role, phone, license_no, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            [$name, $email, $passwordHash, $role, $phone, $license, $status]
-        );
-    }
-
-    public static function createStaff($name, $email, $passwordHash, $role) {
-        query(
-            "INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)",
-            [$name, $email, $passwordHash, $role]
+            [$user->getName(), $user->getEmail(), $passwordHash, $user->getRole(), $user->getPhone(), $user->getLicense(), $status]
         );
     }
 
@@ -31,7 +47,8 @@ class User {
     }
 
     public static function passwordHash($id) {
-        return query("SELECT password FROM users WHERE id = ?", [$id])->fetchColumn();
+        $result = query("SELECT password FROM users WHERE id = ?", [$id]);
+        return $result->fetch_column();
     }
 
     public static function updatePassword($id, $passwordHash) {
@@ -40,25 +57,34 @@ class User {
 
     public static function nonDrivers($role = "") {
         if ($role !== "") {
-            return query("SELECT * FROM users WHERE role = ? ORDER BY name", [$role])->fetchAll();
+            $result = query("SELECT * FROM users WHERE role = ? ORDER BY name", [$role]);
+            return $result->fetch_all(MYSQLI_ASSOC);
         }
-        return query("SELECT * FROM users WHERE role <> 'Driver' ORDER BY role, name")->fetchAll();
+        $result = query("SELECT * FROM users WHERE role <> 'Driver' ORDER BY role, name");
+        return $result->fetch_all(MYSQLI_ASSOC);
     }
 
     public static function drivers($status = "") {
         $order = "ORDER BY FIELD(status, 'Pending', 'Active', 'Blocked'), name";
         if ($status !== "") {
-            return query("SELECT * FROM users WHERE role = 'Driver' AND status = ? $order", [$status])->fetchAll();
+            $result = query("SELECT * FROM users WHERE role = 'Driver' AND status = ? $order", [$status]);
+            return $result->fetch_all(MYSQLI_ASSOC);
         }
-        return query("SELECT * FROM users WHERE role = 'Driver' $order")->fetchAll();
+        $result = query("SELECT * FROM users WHERE role = 'Driver' $order");
+        return $result->fetch_all(MYSQLI_ASSOC);
     }
 
     public static function activeDrivers() {
-        return query("SELECT id, name FROM users WHERE role = 'Driver' AND status = 'Active' ORDER BY name")->fetchAll();
+        $result = query("SELECT id, name FROM users WHERE role = 'Driver' AND status = 'Active' ORDER BY name");
+        return $result->fetch_all(MYSQLI_ASSOC);
     }
 
     public static function count($where = "", $params = []) {
-        $sql = "SELECT COUNT(*) FROM users" . ($where ? " WHERE $where" : "");
-        return (int) query($sql, $params)->fetchColumn();
+        $sql = "SELECT COUNT(*) FROM users";
+        if ($where !== "") {
+            $sql .= " WHERE $where";
+        }
+        $result = query($sql, $params);
+        return (int) $result->fetch_column();
     }
 }

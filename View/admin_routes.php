@@ -1,7 +1,7 @@
 <section>
     <h2>Routes</h2>
 
-    <form method="post" class="inline-form">
+    <form method="post" class="inline-form" onsubmit="return checkForm(this)">
         <input type="text" name="from" placeholder="From">
         <input type="text" name="to" placeholder="To">
         <input type="number" name="fare" min="1" placeholder="Fare (BDT)">
@@ -21,10 +21,10 @@
             <?php foreach ($routes as $route): ?>
                 <?php $name = $route["from_place"] . " → " . $route["to_place"]; ?>
                 <tr>
-                    <td><?= e($route["from_place"]) ?></td>
-                    <td><?= e($route["to_place"]) ?></td>
-                    <td><?= money($route["fare"]) ?></td>
-                    <td><?= row_buttons("routes", $route["id"], "", $name) ?></td>
+                    <td><?php echo e($route["from_place"]); ?></td>
+                    <td><?php echo e($route["to_place"]); ?></td>
+                    <td><?php echo money($route["fare"]); ?></td>
+                    <td><?php echo row_buttons("routes", $route["id"], "", $name); ?></td>
                 </tr>
             <?php endforeach; ?>
 

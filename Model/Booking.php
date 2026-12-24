@@ -1,5 +1,25 @@
 <?php
 class Booking {
+    private $passengerId;
+    private $tripId;
+    private $seatCount;
+    private $seatNumbers;
+    private $amount;
+
+    public function __construct($passengerId, $tripId, $seatCount, $seatNumbers, $amount) {
+        $this->passengerId = $passengerId;
+        $this->tripId = $tripId;
+        $this->seatCount = $seatCount;
+        $this->seatNumbers = $seatNumbers;
+        $this->amount = $amount;
+    }
+
+    public function getPassengerId() { return $this->passengerId; }
+    public function getTripId() { return $this->tripId; }
+    public function getSeatCount() { return $this->seatCount; }
+    public function getSeatNumbers() { return $this->seatNumbers; }
+    public function getAmount() { return $this->amount; }
+
     public static function baseSql() {
         return "SELECT bookings.*,
                        CONCAT(routes.from_place, ' → ', routes.to_place) AS route,
@@ -28,22 +48,29 @@ class Booking {
                 JOIN routes ON routes.id = trips.route_id";
 
         if ($status !== "") {
-            return query("$sql WHERE bookings.status = ? ORDER BY bookings.id DESC", [$status])->fetchAll();
+            $result = query("$sql WHERE bookings.status = ? ORDER BY bookings.id DESC", [$status]);
+            return $result->fetch_all(MYSQLI_ASSOC);
         }
-        return query("$sql ORDER BY bookings.id DESC")->fetchAll();
+        $result = query("$sql ORDER BY bookings.id DESC");
+        return $result->fetch_all(MYSQLI_ASSOC);
     }
 
     public static function forPassenger($passengerId, $order = "DESC") {
-        $dir = strtoupper($order) === "ASC" ? "ASC" : "DESC";
-        return query(self::baseSql() . " WHERE bookings.passenger_id = ? ORDER BY trips.departure $dir", [$passengerId])->fetchAll();
+        $dir = "DESC";
+        if ($order === "ASC") {
+            $dir = "ASC";
+        }
+        $result = query(self::baseSql() . " WHERE bookings.passenger_id = ? ORDER BY trips.departure $dir", [$passengerId]);
+        return $result->fetch_all(MYSQLI_ASSOC);
     }
 
     public static function findForPassenger($id, $passengerId) {
-        return query(self::baseSql() . " WHERE bookings.id = ? AND bookings.passenger_id = ?", [$id, $passengerId])->fetch();
+        $result = query(self::baseSql() . " WHERE bookings.id = ? AND bookings.passenger_id = ?", [$id, $passengerId]);
+        return $result->fetch_assoc();
     }
 
     public static function passengersForTrip($tripId) {
-        return query(
+        $result = query(
             "SELECT bookings.id, bookings.seats, bookings.seat_numbers, bookings.amount, bookings.status,
                     users.name, users.phone,
                     (SELECT status FROM payments WHERE payments.booking_id = bookings.id
@@ -53,54 +80,66 @@ class Booking {
              WHERE bookings.trip_id = ? AND bookings.status <> 'Cancelled'
              ORDER BY bookings.seat_numbers",
             [$tripId]
-        )->fetchAll();
+        );
+        return $result->fetch_all(MYSQLI_ASSOC);
     }
 
     public static function takenSeats($tripId) {
         $taken = [];
-        $rows = query(
+        $result = query(
             "SELECT seat_numbers FROM bookings WHERE trip_id = ? AND status <> 'Cancelled'",
             [$tripId]
-        )->fetchAll(PDO::FETCH_COLUMN);
+        );
 
-        foreach ($rows as $list) {
-            foreach (explode(",", $list) as $seat) {
+        while ($row = $result->fetch_assoc()) {
+            foreach (explode(",", $row["seat_numbers"]) as $seat) {
                 $taken[] = trim($seat);
             }
         }
         return $taken;
     }
 
-    public static function createIfSeatsFree($passengerId, $tripId, array $seats, $fare) {
-        return Database::transaction(function () use ($passengerId, $tripId, $seats, $fare) {
-            $open = query(
-                "SELECT status = 'Scheduled' AND departure > NOW() FROM trips WHERE id = ? FOR UPDATE",
-                [$tripId]
-            )->fetchColumn();
+    public static function createIfSeatsFree($passengerId, $tripId, $seats, $fare) {
+        global $conn;
+        $conn->begin_transaction();
 
-            if (!$open) {
-                return ["error" => "That trip can't be booked any more."];
-            }
+        $result = query(
+            "SELECT status = 'Scheduled' AND departure > NOW() FROM trips WHERE id = ? FOR UPDATE",
+            [$tripId]
+        );
+        $open = $result->fetch_column();
 
-            $clash = array_values(array_intersect($seats, self::takenSeats($tripId)));
-            if (count($clash) == 1) {
-                return ["error" => "Seat {$clash[0]} was just taken. Please pick another one."];
-            }
-            if (count($clash) > 1) {
-                return ["error" => "Seats " . implode(", ", $clash) . " were just taken. Please pick other ones."];
-            }
+        $clash = array_values(array_intersect($seats, self::takenSeats($tripId)));
 
-            $id = self::create($passengerId, $tripId, count($seats), implode(", ", $seats), $fare * count($seats));
-            return ["id" => $id];
-        });
+        $error = "";
+        if (!$open) {
+            $error = "That trip can't be booked any more.";
+        } elseif (count($clash) == 1) {
+            $error = "Seat {$clash[0]} was just taken. Please pick another one.";
+        } elseif (count($clash) > 1) {
+            $error = "Seats " . implode(", ", $clash) . " were just taken. Please pick other ones.";
+        }
+
+        if ($error !== "") {
+            $conn->rollback();
+            return ["error" => $error];
+        }
+
+        $booking = new Booking($passengerId, $tripId, count($seats), implode(", ", $seats), $fare * count($seats));
+        $id = self::create($booking);
+
+        $conn->commit();
+        return ["id" => $id];
     }
 
-    public static function create($passengerId, $tripId, $seatCount, $seatNumbers, $amount) {
+    public static function create($booking) {
         query(
             "INSERT INTO bookings (passenger_id, trip_id, seats, seat_numbers, amount) VALUES (?, ?, ?, ?, ?)",
-            [$passengerId, $tripId, $seatCount, $seatNumbers, $amount]
+            [$booking->getPassengerId(), $booking->getTripId(), $booking->getSeatCount(), $booking->getSeatNumbers(), $booking->getAmount()]
         );
-        return Database::lastInsertId();
+
+        $result = query("SELECT LAST_INSERT_ID()");
+        return $result->fetch_column();
     }
 
     public static function setStatus($id, $status) {
@@ -112,28 +151,35 @@ class Booking {
     }
 
     public static function cancelForTrip($tripId) {
-        return query(
+        $changed = query(
             "UPDATE bookings SET status = 'Cancelled' WHERE trip_id = ? AND status <> 'Cancelled'",
             [$tripId]
-        )->rowCount();
+        );
+        return $changed;
     }
 
     public static function count($where = "") {
-        $sql = "SELECT COUNT(*) FROM bookings" . ($where ? " WHERE $where" : "");
-        return (int) query($sql)->fetchColumn();
+        $sql = "SELECT COUNT(*) FROM bookings";
+        if ($where !== "") {
+            $sql .= " WHERE $where";
+        }
+        $result = query($sql);
+        return (int) $result->fetch_column();
     }
 
     public static function countPaid() {
-        return (int) query(
+        $result = query(
             "SELECT COUNT(*) FROM bookings JOIN payments ON payments.booking_id = bookings.id
              WHERE bookings.status <> 'Cancelled' AND payments.status = 'Paid'"
-        )->fetchColumn();
+        );
+        return (int) $result->fetch_column();
     }
 
     public static function isTripCancelled($bookingId) {
-        return (bool) query(
+        $result = query(
             "SELECT trips.status = 'Cancelled' FROM bookings JOIN trips ON trips.id = bookings.trip_id WHERE bookings.id = ?",
             [$bookingId]
-        )->fetchColumn();
+        );
+        return (bool) $result->fetch_column();
     }
 }

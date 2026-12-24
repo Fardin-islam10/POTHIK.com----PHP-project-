@@ -1,5 +1,4 @@
 <?php
-
 $menus = [
     "Admin" => [
         "admin/dashboard"  => "Dashboard",
@@ -42,19 +41,6 @@ $sidebar_user = current_user();
 $links = $menus[$sidebar_user["role"]] ?? [];
 
 $current_route = $_GET["url"] ?? "";
-if ($current_route === "") {
-    $reqPath = parse_url($_SERVER["REQUEST_URI"] ?? "/", PHP_URL_PATH);
-    $base = base_path();
-    if ($base !== "" && strpos($reqPath, $base) === 0) {
-        $reqPath = substr($reqPath, strlen($base));
-    }
-    $current_route = $reqPath;
-}
-$current_route = trim($current_route, "/");
-if (substr($current_route, -4) === ".php") {
-    $current_route = substr($current_route, 0, -4);
-}
-
 $active_route = $menu_page ?? $current_route;
 $message = take_message();
 ?>
@@ -62,18 +48,18 @@ $message = take_message();
 
     <div class="brand">
         POTHIK
-        <small><?= e($sidebar_user["role"]) ?> panel</small>
+        <small><?php echo e($sidebar_user["role"]); ?> panel</small>
     </div>
 
     <nav>
         <?php foreach ($links as $route => $label): ?>
-            <a class="tab <?= $route == $active_route ? "active" : "" ?>" href="<?= url($route) ?>"><?= $label ?></a>
+            <a class="tab <?php if ($route == $active_route) echo "active"; ?>" href="<?php echo url($route); ?>"><?php echo $label; ?></a>
         <?php endforeach; ?>
     </nav>
 
     <div class="account">
-        <span id="user-name"><?= e($sidebar_user["name"]) ?></span>
-        <form method="post" action="<?= url('auth/logout') ?>">
+        <span id="user-name"><?php echo e($sidebar_user["name"]); ?></span>
+        <form method="post" action="<?php echo url('auth/logout'); ?>">
             <button id="logout" class="small">Log out</button>
         </form>
     </div>
@@ -81,4 +67,4 @@ $message = take_message();
 </aside>
 
 <main>
-    <p id="message"><?= e($message) ?></p>
+    <p id="message"><?php echo e($message); ?></p>

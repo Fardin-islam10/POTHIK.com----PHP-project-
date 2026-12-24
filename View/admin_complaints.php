@@ -3,10 +3,10 @@
 
     <form method="get" class="inline-form filter-form">
         <input type="hidden" name="url" value="admin/complaints">
-        <select name="status" class="filter">
+        <select name="status" class="filter" onchange="this.form.submit()">
             <option value="">All statuses</option>
             <?php foreach ($statuses as $s): ?>
-                <option <?= $s == $status ? "selected" : "" ?>><?= $s ?></option>
+                <option <?php if ($s == $status) echo "selected"; ?>><?php echo $s; ?></option>
             <?php endforeach; ?>
         </select>
     </form>
@@ -25,13 +25,13 @@
             <?php foreach ($complaints as $complaint): ?>
                 <tr>
                     <td>
-                        <?= e($complaint["sender"]) ?>
-                        <span class="sub"><?= e($complaint["role"]) ?></span>
+                        <?php echo e($complaint["sender"]); ?>
+                        <span class="sub"><?php echo e($complaint["role"]); ?></span>
                     </td>
-                    <td><?= e($complaint["subject"]) ?></td>
-                    <td><?= date("Y-m-d", strtotime($complaint["created_at"])) ?></td>
-                    <?= status_cell($complaint["status"]) ?>
-                    <td><?= row_buttons("complaints", $complaint["id"], $complaint["status"], "Complaint from " . $complaint["sender"]) ?></td>
+                    <td><?php echo e($complaint["subject"]); ?></td>
+                    <td><?php echo date("Y-m-d", strtotime($complaint["created_at"])); ?></td>
+                    <?php echo status_cell($complaint["status"]); ?>
+                    <td><?php echo row_buttons("complaints", $complaint["id"], $complaint["status"], "Complaint from " . $complaint["sender"]); ?></td>
                 </tr>
             <?php endforeach; ?>
 

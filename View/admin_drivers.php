@@ -1,7 +1,7 @@
 <section>
     <h2>Drivers</h2>
 
-    <form method="post" class="inline-form">
+    <form method="post" class="inline-form" onsubmit="return checkForm(this)">
         <input type="text" name="name" placeholder="Name">
         <input type="email" name="email" placeholder="Email">
         <input type="text" name="phone" placeholder="Phone">
@@ -12,10 +12,10 @@
 
     <form method="get" class="inline-form filter-form">
         <input type="hidden" name="url" value="admin/drivers">
-        <select name="status" class="filter">
+        <select name="status" class="filter" onchange="this.form.submit()">
             <option value="">All statuses</option>
             <?php foreach ($statuses as $s): ?>
-                <option <?= $s == $status ? "selected" : "" ?>><?= $s ?></option>
+                <option <?php if ($s == $status) echo "selected"; ?>><?php echo $s; ?></option>
             <?php endforeach; ?>
         </select>
     </form>
@@ -34,12 +34,12 @@
         <tbody>
             <?php foreach ($drivers as $driver): ?>
                 <tr>
-                    <td><?= e($driver["name"]) ?></td>
-                    <td><?= e($driver["email"]) ?></td>
-                    <td><?= e($driver["phone"]) ?></td>
-                    <td><?= e($driver["license_no"]) ?></td>
-                    <?= status_cell($driver["status"]) ?>
-                    <td><?= row_buttons("users", $driver["id"], $driver["status"], $driver["name"]) ?></td>
+                    <td><?php echo e($driver["name"]); ?></td>
+                    <td><?php echo e($driver["email"]); ?></td>
+                    <td><?php echo e($driver["phone"]); ?></td>
+                    <td><?php echo e($driver["license_no"]); ?></td>
+                    <?php echo status_cell($driver["status"]); ?>
+                    <td><?php echo row_buttons("users", $driver["id"], $driver["status"], $driver["name"]); ?></td>
                 </tr>
             <?php endforeach; ?>
 

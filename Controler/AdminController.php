@@ -70,27 +70,35 @@ class AdminController extends Controller {
     public function users() {
         $me = $this->user();
 
-        if ($this->isPost()) {
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
             if (isset($_POST["add"])) {
-                $name = post("name");
-                $email = strtolower(post("email"));
+                $name = trim($_POST["name"] ?? "");
+                $email = strtolower(trim($_POST["email"] ?? ""));
                 $password = $_POST["password"] ?? "";
-                $role = post("role");
+                $role = trim($_POST["role"] ?? "");
 
+                $errors = [];
                 if ($name == "" || $email == "" || $password == "") {
-                    $this->redirectTo("admin/users", "Please fill name, email and password.");
+                    $errors[] = "Please fill name, email and password.";
+                } elseif (name_error($name) !== "") {
+                    $errors[] = name_error($name);
                 } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                    $this->redirectTo("admin/users", "Please enter a valid email.");
+                    $errors[] = "Please enter a valid email.";
                 } elseif ($role != "Accounts" && $role != "Admin") {
-                    $this->redirectTo("admin/users", "Staff role must be Accounts or Admin.");
-                } elseif (strlen($password) < 6) {
-                    $this->redirectTo("admin/users", "Password must be at least 6 characters.");
+                    $errors[] = "Staff role must be Accounts or Admin.";
+                } elseif (password_error($password) !== "") {
+                    $errors[] = password_error($password);
                 } elseif (User::emailExists($email)) {
-                    $this->redirectTo("admin/users", "An account with this email already exists.");
+                    $errors[] = "An account with this email already exists.";
                 }
 
-                User::createStaff($name, $email, password_hash($password, PASSWORD_DEFAULT), $role);
-                $this->redirectTo("admin/users", "$role staff added.");
+                if (empty($errors)) {
+                    $user = new User($name, $email, null, $role, null);
+                    User::create($user, password_hash($password, PASSWORD_DEFAULT), "Active");
+                    $this->redirectTo("admin/users", "$role staff added.");
+                }
+
+                $this->redirectTo("admin/users", implode(" ", $errors));
             }
 
             if ((int) ($_POST["id"] ?? 0) == $me["id"]) {
@@ -116,26 +124,36 @@ class AdminController extends Controller {
     }
 
     public function drivers() {
-        if ($this->isPost()) {
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
             if (isset($_POST["add"])) {
-                $name = post("name");
-                $email = strtolower(post("email"));
-                $phone = post("phone");
-                $license = strtoupper(post("license"));
+                $name = trim($_POST["name"] ?? "");
+                $email = strtolower(trim($_POST["email"] ?? ""));
+                $phone = trim($_POST["phone"] ?? "");
+                $license = strtoupper(trim($_POST["license"] ?? ""));
                 $password = $_POST["password"] ?? "";
 
+                $errors = [];
                 if ($name == "" || $email == "" || $phone == "" || $license == "" || $password == "") {
-                    $this->redirectTo("admin/drivers", "Please fill all driver fields.");
+                    $errors[] = "Please fill all driver fields.";
+                } elseif (name_error($name) !== "") {
+                    $errors[] = name_error($name);
+                } elseif (phone_error($phone) !== "") {
+                    $errors[] = phone_error($phone);
                 } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                    $this->redirectTo("admin/drivers", "Please enter a valid email.");
-                } elseif (strlen($password) < 6) {
-                    $this->redirectTo("admin/drivers", "Password must be at least 6 characters.");
+                    $errors[] = "Please enter a valid email.";
+                } elseif (password_error($password) !== "") {
+                    $errors[] = password_error($password);
                 } elseif (User::emailExists($email)) {
-                    $this->redirectTo("admin/drivers", "An account with this email already exists.");
+                    $errors[] = "An account with this email already exists.";
                 }
 
-                User::create($name, $email, password_hash($password, PASSWORD_DEFAULT), "Driver", $phone, $license, "Active");
-                $this->redirectTo("admin/drivers", "Driver added.");
+                if (empty($errors)) {
+                    $user = new User($name, $email, $phone, "Driver", $license);
+                    User::create($user, password_hash($password, PASSWORD_DEFAULT), "Active");
+                    $this->redirectTo("admin/drivers", "Driver added.");
+                }
+
+                $this->redirectTo("admin/drivers", implode(" ", $errors));
             }
 
             $this->redirectTo("admin/drivers", handle_row_button("users"));
@@ -156,24 +174,30 @@ class AdminController extends Controller {
     }
 
     public function vehicles() {
-        if ($this->isPost()) {
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
             if (isset($_POST["add"])) {
-                $number = strtoupper(post("number"));
-                $type = post("type");
-                $seats = (int) post("seats");
+                $number = strtoupper(trim($_POST["number"] ?? ""));
+                $type = trim($_POST["type"] ?? "");
+                $seats = (int) ($_POST["seats"] ?? 0);
 
+                $errors = [];
                 if ($number == "") {
-                    $this->redirectTo("admin/vehicles", "Please enter the number plate.");
-                } elseif (!in_array($type, ["Bus", "Minibus", "Car"])) {
-                    $this->redirectTo("admin/vehicles", "Please choose a vehicle type.");
+                    $errors[] = "Please enter the number plate.";
+                } elseif (!in_array($type, ["Bus", "Minibus", "Car"], true)) {
+                    $errors[] = "Please choose a vehicle type.";
                 } elseif ($seats <= 0) {
-                    $this->redirectTo("admin/vehicles", "Seats must be a number above 0.");
+                    $errors[] = "Seats must be a number above 0.";
                 } elseif (Vehicle::numberExists($number)) {
-                    $this->redirectTo("admin/vehicles", "This number plate is already added.");
+                    $errors[] = "This number plate is already added.";
                 }
 
-                Vehicle::create($number, $type, $seats);
-                $this->redirectTo("admin/vehicles", "Vehicle added.");
+                if (empty($errors)) {
+                    $vehicle = new Vehicle($number, $type, $seats);
+                    Vehicle::create($vehicle);
+                    $this->redirectTo("admin/vehicles", "Vehicle added.");
+                }
+
+                $this->redirectTo("admin/vehicles", implode(" ", $errors));
             }
 
             $this->redirectTo("admin/vehicles", handle_row_button("vehicles"));
@@ -186,22 +210,28 @@ class AdminController extends Controller {
     }
 
     public function routes() {
-        if ($this->isPost()) {
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
             if (isset($_POST["add"])) {
-                $from = post("from");
-                $to = post("to");
-                $fare = (float) post("fare");
+                $from = trim($_POST["from"] ?? "");
+                $to = trim($_POST["to"] ?? "");
+                $fare = (float) trim($_POST["fare"] ?? "");
 
+                $errors = [];
                 if ($from == "" || $to == "") {
-                    $this->redirectTo("admin/routes", "Please fill From and To.");
+                    $errors[] = "Please fill From and To.";
                 } elseif (strtolower($from) == strtolower($to)) {
-                    $this->redirectTo("admin/routes", "From and To must be different places.");
+                    $errors[] = "From and To must be different places.";
                 } elseif ($fare <= 0) {
-                    $this->redirectTo("admin/routes", "Fare must be a number above 0.");
+                    $errors[] = "Fare must be a number above 0.";
                 }
 
-                Route::create($from, $to, $fare);
-                $this->redirectTo("admin/routes", "Route added.");
+                if (empty($errors)) {
+                    $route = new Route($from, $to, $fare);
+                    Route::create($route);
+                    $this->redirectTo("admin/routes", "Route added.");
+                }
+
+                $this->redirectTo("admin/routes", implode(" ", $errors));
             }
 
             $this->redirectTo("admin/routes", handle_row_button("routes"));
@@ -214,34 +244,41 @@ class AdminController extends Controller {
     }
 
     public function trips() {
-        if ($this->isPost()) {
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
             if (isset($_POST["add"])) {
-                $route_id = (int) post("route");
-                $vehicle_id = (int) post("vehicle");
-                $driver_id = (int) post("driver");
-                $time = post("time");
+                $route_id = (int) ($_POST["route"] ?? 0);
+                $vehicle_id = (int) ($_POST["vehicle"] ?? 0);
+                $driver_id = (int) ($_POST["driver"] ?? 0);
+                $time = trim($_POST["time"] ?? "");
 
+                $errors = [];
                 if ($route_id == 0 || $vehicle_id == 0 || $driver_id == 0) {
-                    $this->redirectTo("admin/trips", "Please select a route, vehicle and driver.");
+                    $errors[] = "Please select a route, vehicle and driver.";
                 } elseif ($time == "") {
-                    $this->redirectTo("admin/trips", "Please select a date and time.");
+                    $errors[] = "Please select a date and time.";
                 }
 
-                Trip::create($route_id, $vehicle_id, $driver_id, str_replace("T", " ", $time));
-                $this->redirectTo("admin/trips", "Trip assigned.");
+                if (empty($errors)) {
+                    $trip = new Trip($route_id, $vehicle_id, $driver_id, str_replace("T", " ", $time));
+                    Trip::create($trip);
+                    $this->redirectTo("admin/trips", "Trip assigned.");
+                }
+
+                $this->redirectTo("admin/trips", implode(" ", $errors));
             }
 
-            if (($_POST["do"] ?? "") == "Cancel") {
-                $name = post("name");
+            if (trim($_POST["do"] ?? "") == "Cancel") {
+                $name = trim($_POST["name"] ?? "");
                 $cancelled = Trip::cancel((int) ($_POST["id"] ?? 0));
 
                 if ($cancelled === false) {
                     $this->redirectTo("admin/trips", "That action is not allowed now.");
                 }
-                $this->redirectTo(
-                    "admin/trips",
-                    "$name is now Cancelled." . ($cancelled > 0 ? " $cancelled booking(s) were cancelled too; paid ones are on the Refunds page." : "")
-                );
+                $done = "$name is now Cancelled.";
+                if ($cancelled > 0) {
+                    $done = $done . " $cancelled booking(s) were cancelled too; paid ones are on the Refunds page.";
+                }
+                $this->redirectTo("admin/trips", $done);
             }
 
             $this->redirectTo("admin/trips", handle_row_button("trips"));
@@ -265,7 +302,7 @@ class AdminController extends Controller {
     }
 
     public function bookings() {
-        if ($this->isPost()) {
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $this->redirectTo("admin/bookings", handle_row_button("bookings"));
         }
 
@@ -284,7 +321,7 @@ class AdminController extends Controller {
     }
 
     public function complaints() {
-        if ($this->isPost()) {
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $this->redirectTo("admin/complaints", handle_row_button("complaints"));
         }
 
@@ -305,20 +342,26 @@ class AdminController extends Controller {
     public function notices() {
         $audiences = ["Everyone", "Passengers", "Drivers", "Accounts"];
 
-        if ($this->isPost()) {
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
             if (isset($_POST["add"])) {
-                $noticeTitle = post("title");
-                $audience = post("audience");
-                $message = post("message");
+                $noticeTitle = trim($_POST["title"] ?? "");
+                $audience = trim($_POST["audience"] ?? "");
+                $message = trim($_POST["message"] ?? "");
 
+                $errors = [];
                 if ($noticeTitle == "" || $message == "") {
-                    $this->redirectTo("admin/notices", "Please fill title and message.");
+                    $errors[] = "Please fill title and message.";
                 } elseif (!in_array($audience, $audiences)) {
-                    $this->redirectTo("admin/notices", "Please choose who the notice is for.");
+                    $errors[] = "Please choose who the notice is for.";
                 }
 
-                Notice::create($noticeTitle, $audience, $message);
-                $this->redirectTo("admin/notices", "Notice posted.");
+                if (empty($errors)) {
+                    $notice = new Notice($noticeTitle, $audience, $message);
+                    Notice::create($notice);
+                    $this->redirectTo("admin/notices", "Notice posted.");
+                }
+
+                $this->redirectTo("admin/notices", implode(" ", $errors));
             }
 
             $this->redirectTo("admin/notices", handle_row_button("notices"));
@@ -332,23 +375,29 @@ class AdminController extends Controller {
     }
 
     public function settings() {
-        if ($this->isPost()) {
-            $company = post("company");
-            $phone = post("phone");
-            $cancel_hours = (int) post("cancel_hours");
-            $max_seats = (int) post("max_seats");
-            $cancel_fee = (int) post("cancel_fee");
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
+            $company = trim($_POST["company"] ?? "");
+            $phone = trim($_POST["phone"] ?? "");
+            $cancel_hours = (int) ($_POST["cancel_hours"] ?? 0);
+            $max_seats = (int) ($_POST["max_seats"] ?? 0);
+            $cancel_fee = (int) ($_POST["cancel_fee"] ?? 0);
 
+            $errors = [];
             if ($company == "" || $phone == "") {
-                $this->redirectTo("admin/settings", "Please fill company name and phone.");
+                $errors[] = "Please fill company name and phone.";
             } elseif ($cancel_hours < 0 || $max_seats < 1) {
-                $this->redirectTo("admin/settings", "Hours must be 0 or more, seats 1 or more.");
+                $errors[] = "Hours must be 0 or more, seats 1 or more.";
             } elseif ($cancel_fee < 0 || $cancel_fee > 100) {
-                $this->redirectTo("admin/settings", "Cancellation fee must be between 0 and 100%.");
+                $errors[] = "Cancellation fee must be between 0 and 100%.";
             }
 
-            Setting::update($company, $phone, $cancel_hours, $max_seats, $cancel_fee);
-            $this->redirectTo("admin/settings", "Settings saved.");
+            if (empty($errors)) {
+                $setting = new Setting($company, $phone, $cancel_hours, $max_seats, $cancel_fee);
+                Setting::update($setting);
+                $this->redirectTo("admin/settings", "Settings saved.");
+            }
+
+            $this->redirectTo("admin/settings", implode(" ", $errors));
         }
 
         $this->render("admin_settings", [

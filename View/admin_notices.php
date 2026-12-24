@@ -1,11 +1,11 @@
 <section>
     <h2>Notices</h2>
 
-    <form method="post" class="inline-form">
+    <form method="post" class="inline-form" onsubmit="return checkForm(this)">
         <input type="text" name="title" placeholder="Title">
         <select name="audience">
             <?php foreach ($audiences as $a): ?>
-                <option><?= $a ?></option>
+                <option><?php echo $a; ?></option>
             <?php endforeach; ?>
         </select>
         <input type="text" name="message" placeholder="Message">
@@ -25,11 +25,11 @@
         <tbody>
             <?php foreach ($notices as $notice): ?>
                 <tr>
-                    <td><?= e($notice["title"]) ?></td>
-                    <td><?= e($notice["audience"]) ?></td>
-                    <td><?= e($notice["message"]) ?></td>
-                    <td><?= date("Y-m-d", strtotime($notice["created_at"])) ?></td>
-                    <td><?= row_buttons("notices", $notice["id"], "", $notice["title"]) ?></td>
+                    <td><?php echo e($notice["title"]); ?></td>
+                    <td><?php echo e($notice["audience"]); ?></td>
+                    <td><?php echo e($notice["message"]); ?></td>
+                    <td><?php echo date("Y-m-d", strtotime($notice["created_at"])); ?></td>
+                    <td><?php echo row_buttons("notices", $notice["id"], "", $notice["title"]); ?></td>
                 </tr>
             <?php endforeach; ?>
 

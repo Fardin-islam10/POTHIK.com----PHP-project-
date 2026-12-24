@@ -111,9 +111,12 @@ CREATE TABLE settings (
 
 SET @pw = '$2y$10$Jiog0OqgnyOnFTKZ9W9Dpu1oB6EoLa.PidVk12cGTdjKaAkkd2cui';
 
+SET @admin_pw = '$2y$10$r9IX6FS8HIrWH3pUV6RDQO9/G3qPP8qnMHnh527KxCIw0BQD9LTL.';
+SET @accounts_pw = '$2y$10$QvaIXTPu3Q7A.ushByHnBOl4yJkFGEtniZuLnT3nOdSEjreDwo3Ju';
+
 INSERT INTO users (name, email, password, role, phone, license_no, status) VALUES
-('Admin',          'admin@pothik.com.bd',          @pw, 'Admin',     NULL,           NULL,              'Active'),
-('Sabbir Ahmed',   'sabbir.ahmed@pothik.com.bd',   @pw, 'Accounts',  NULL,           NULL,              'Active'),
+('Admin',          'admin@pothik.com.bd',          @admin_pw, 'Admin',     NULL,           NULL,              'Active'),
+('Sabbir Ahmed',   'sabbir.ahmed@pothik.com.bd',   @accounts_pw, 'Accounts',  NULL,           NULL,              'Active'),
 ('Karim Mia',      'karim.mia@pothik.com.bd',      @pw, 'Driver',    '01711-234567', 'DK0123456L00001', 'Active'),
 ('Jamal Hossain',  'jamal.hossain@pothik.com.bd',  @pw, 'Driver',    '01819-456789', 'DK0234567L00002', 'Active'),
 ('Abdul Malek',    'abdul.malek@pothik.com.bd',    @pw, 'Driver',    '01912-345678', 'CT0345678L00003', 'Active'),

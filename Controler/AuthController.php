@@ -1,31 +1,27 @@
 <?php
 class AuthController extends Controller {
-    private $homePages = [
-        "Admin"     => "admin/dashboard",
-        "Accounts"  => "accounts/dashboard",
-        "Driver"    => "driver/dashboard",
-        "Passenger" => "passengers/dashboard",
-    ];
-
     public function login() {
         $message = take_message();
         $email = "";
+        $errors = [];
 
-        if ($this->isPost()) {
-            $email = strtolower(post("email"));
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
+            $email    = strtolower(trim($_POST["email"] ?? ""));
             $password = $_POST["password"] ?? "";
 
             $user = User::findByEmail($email);
 
-            if ($email == "" || $password == "") {
-                $message = "Please fill in all fields.";
+            if ($email === "" || $password === "") {
+                $errors[] = "Please fill in all fields.";
             } elseif (!$user || !password_verify($password, $user["password"])) {
-                $message = "Wrong email or password.";
+                $errors[] = "Wrong email or password.";
             } elseif ($user["status"] == "Blocked") {
-                $message = "Account is blocked.";
+                $errors[] = "Account is blocked.";
             } elseif ($user["status"] == "Pending") {
-                $message = "Waiting for admin approval.";
-            } else {
+                $errors[] = "Waiting for admin approval.";
+            }
+
+            if (empty($errors)) {
                 session_regenerate_id(true);
                 $_SESSION["user"] = [
                     "id"    => $user["id"],
@@ -33,8 +29,19 @@ class AuthController extends Controller {
                     "email" => $user["email"],
                     "role"  => $user["role"],
                 ];
-                $this->redirectTo($this->homePages[$user["role"]]);
+
+                if ($user["role"] == "Admin") {
+                    $this->redirectTo("admin/dashboard");
+                } elseif ($user["role"] == "Accounts") {
+                    $this->redirectTo("accounts/dashboard");
+                } elseif ($user["role"] == "Driver") {
+                    $this->redirectTo("driver/dashboard");
+                } else {
+                    $this->redirectTo("passengers/dashboard");
+                }
             }
+
+            $message = implode(" ", $errors);
         }
 
         $this->renderStandalone("auth_login", [
@@ -44,59 +51,79 @@ class AuthController extends Controller {
     }
 
     public function register() {
-        $message = "";
         $name = "";
         $email = "";
         $phone = "";
         $license = "";
         $role = "Passenger";
+        $errors = [];
 
-        if ($this->isPost()) {
-            $name = post("name");
-            $email = strtolower(post("email"));
-            $phone = post("phone");
-            $license = post("license");
-            $role = post("role");
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
+            $name     = trim($_POST["name"] ?? "");
+            $email    = strtolower(trim($_POST["email"] ?? ""));
+            $phone    = trim($_POST["phone"] ?? "");
+            $license  = trim($_POST["license"] ?? "");
+            $role     = $_POST["role"] ?? "";
             $password = $_POST["password"] ?? "";
-            $confirm = $_POST["confirm"] ?? "";
+            $confirm  = $_POST["confirm"] ?? "";
 
-            if ($name == "" || $email == "" || $phone == "" || $password == "") {
-                $message = "Please fill in all fields.";
+            if ($name === "") {
+                $errors["name"] = "Full name is required.";
+            } elseif (name_error($name) !== "") {
+                $errors["name"] = name_error($name);
+            }
+
+            if ($email === "") {
+                $errors["email"] = "Email is required.";
             } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                $message = "Please enter a valid email.";
-            } elseif (!preg_match('/^01[0-9]{9}$/', str_replace("-", "", $phone))) {
-                $message = "Phone must be 11 digits and start with 01.";
-            } elseif ($role != "Passenger" && $role != "Driver") {
-                $message = "Please choose Passenger or Driver.";
-            } elseif ($role == "Driver" && $license == "") {
-                $message = "Drivers must enter a license number.";
-            } elseif (strlen($password) < 6) {
-                $message = "Password must be at least 6 characters.";
-            } elseif ($password != $confirm) {
-                $message = "Passwords do not match.";
+                $errors["email"] = "Please enter a valid email.";
             } elseif (User::emailExists($email)) {
-                $message = "An account with this email already exists.";
-            } else {
-                $status = $role == "Driver" ? "Pending" : "Active";
-                User::create(
-                    $name,
-                    $email,
-                    password_hash($password, PASSWORD_DEFAULT),
-                    $role,
-                    $phone,
-                    $role == "Driver" ? $license : null,
-                    $status
-                );
+                $errors["email"] = "An account with this email already exists.";
+            }
 
+            if ($phone === "") {
+                $errors["phone"] = "Phone number is required.";
+            } elseif (phone_error($phone) !== "") {
+                $errors["phone"] = phone_error($phone);
+            }
+
+            if (!in_array($role, ["Passenger", "Driver"], true)) {
+                $errors["role"] = "Please choose Passenger or Driver.";
+            }
+
+            if ($role == "Driver" && $license === "") {
+                $errors["license"] = "Drivers must enter a license number.";
+            }
+
+            if (password_error($password) !== "") {
+                $errors["password"] = password_error($password);
+            }
+
+            if ($password !== $confirm) {
+                $errors["confirm"] = "Passwords do not match.";
+            }
+
+            if (empty($errors)) {
                 if ($role == "Driver") {
-                    $this->redirectTo("auth/login", "Account created. An admin must approve it before you can log in.");
+                    $status = "Pending";
+                    $done = "Account created. An admin must approve it before you can log in.";
+                } else {
+                    $status = "Active";
+                    $license = null;
+                    $done = "Account created. You can log in now.";
                 }
-                $this->redirectTo("auth/login", "Account created. You can log in now.");
+
+                $user = new User($name, $email, $phone, $role, $license);
+
+                $hash = password_hash($password, PASSWORD_DEFAULT);
+                User::create($user, $hash, $status);
+
+                $this->redirectTo("auth/login", $done);
             }
         }
 
         $this->renderStandalone("auth_register", [
-            "message" => $message,
+            "errors"  => $errors,
             "name"    => $name,
             "email"   => $email,
             "phone"   => $phone,
@@ -105,12 +132,16 @@ class AuthController extends Controller {
         ]);
     }
 
-    // Ajax: the register page asks if an email is taken. Replies with JSON.
     public function checkEmail() {
+        header("Content-Type: application/json");
+
         $email = strtolower(trim($_GET["email"] ?? ""));
 
-        header("Content-Type: application/json");
-        echo json_encode(["taken" => User::emailExists($email)]);
+        if (User::emailExists($email)) {
+            echo json_encode(array("taken" => true));
+        } else {
+            echo json_encode(array("taken" => false));
+        }
     }
 
     public function logout() {

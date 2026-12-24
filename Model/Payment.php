@@ -1,5 +1,22 @@
 <?php
 class Payment {
+    private $bookingId;
+    private $amount;
+    private $method;
+    private $transactionId;
+
+    public function __construct($bookingId, $amount, $method, $transactionId) {
+        $this->bookingId = $bookingId;
+        $this->amount = $amount;
+        $this->method = $method;
+        $this->transactionId = $transactionId;
+    }
+
+    public function getBookingId() { return $this->bookingId; }
+    public function getAmount() { return $this->amount; }
+    public function getMethod() { return $this->method; }
+    public function getTransactionId() { return $this->transactionId; }
+
     public static function baseSql() {
         return "SELECT payments.*,
                        bookings.status AS booking_status,
@@ -22,28 +39,31 @@ class Payment {
     }
 
     public static function find($id) {
-        return query("SELECT * FROM payments WHERE id = ?", [$id])->fetch();
+        $result = query("SELECT * FROM payments WHERE id = ?", [$id]);
+        return $result->fetch_assoc();
     }
 
     public static function findRefundable($id) {
-        return query(
+        $result = query(
             "SELECT payments.* FROM payments JOIN bookings ON bookings.id = payments.booking_id
              WHERE payments.id = ? AND payments.status = 'Paid' AND bookings.status = 'Cancelled'",
             [$id]
-        )->fetch();
+        );
+        return $result->fetch_assoc();
     }
 
     public static function transactionUsed($trx) {
-        return (bool) query(
+        $result = query(
             "SELECT id FROM payments WHERE transaction_id = ? AND status <> 'Rejected'",
             [$trx]
-        )->fetch();
+        );
+        return (bool) $result->fetch_assoc();
     }
 
-    public static function create($bookingId, $amount, $method, $transactionId) {
+    public static function create($payment) {
         query(
             "INSERT INTO payments (booking_id, amount, method, transaction_id) VALUES (?, ?, ?, ?)",
-            [$bookingId, $amount, $method, $transactionId]
+            [$payment->getBookingId(), $payment->getAmount(), $payment->getMethod(), $payment->getTransactionId()]
         );
     }
 
@@ -67,38 +87,46 @@ class Payment {
                   payments.created_at DESC";
 
         if ($status !== "") {
-            return query(self::baseSql() . " WHERE payments.status = ? $order", [$status])->fetchAll();
+            $result = query(self::baseSql() . " WHERE payments.status = ? $order", [$status]);
+            return $result->fetch_all(MYSQLI_ASSOC);
         }
-        return query(self::baseSql() . " $order")->fetchAll();
+        $result = query(self::baseSql() . " $order");
+        return $result->fetch_all(MYSQLI_ASSOC);
     }
 
     public static function recent($limit = 6) {
-        return query(self::baseSql() . " ORDER BY payments.created_at DESC LIMIT " . (int) $limit)->fetchAll();
+        $result = query(self::baseSql() . " ORDER BY payments.created_at DESC LIMIT " . (int) $limit);
+        return $result->fetch_all(MYSQLI_ASSOC);
     }
 
     public static function refundsDue() {
-        return query(
+        $result = query(
             self::baseSql() . " WHERE payments.status = 'Paid' AND bookings.status = 'Cancelled' ORDER BY payments.created_at"
-        )->fetchAll();
+        );
+        return $result->fetch_all(MYSQLI_ASSOC);
     }
 
     public static function refundsDone($limit = 20) {
-        return query(
+        $result = query(
             self::baseSql() . " WHERE payments.status = 'Refunded' ORDER BY payments.refunded_at DESC LIMIT " . (int) $limit
-        )->fetchAll();
+        );
+        return $result->fetch_all(MYSQLI_ASSOC);
     }
 
     public static function countCheckedBy($userId) {
-        return (int) query("SELECT COUNT(*) FROM payments WHERE checked_by = ?", [$userId])->fetchColumn();
+        $result = query("SELECT COUNT(*) FROM payments WHERE checked_by = ?", [$userId]);
+        return (int) $result->fetch_column();
     }
 
     public static function revenueTotal() {
-        return (float) query(
+        $result = query(
             "SELECT COALESCE(SUM(CASE WHEN status = 'Paid' THEN amount WHEN status = 'Refunded' THEN refund_fee END), 0) FROM payments"
-        )->fetchColumn();
+        );
+        return (float) $result->fetch_column();
     }
 
     public static function countByStatus($status) {
-        return (int) query("SELECT COUNT(*) FROM payments WHERE status = ?", [$status])->fetchColumn();
+        $result = query("SELECT COUNT(*) FROM payments WHERE status = ?", [$status]);
+        return (int) $result->fetch_column();
     }
 }

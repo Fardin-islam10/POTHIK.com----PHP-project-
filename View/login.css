@@ -120,6 +120,12 @@ a {
   font-weight: bold;
 }
 
+.error {
+    display: block;
+    color: red;
+    font-size: 14px;
+}
+
 .hint {
   text-align: left;
   margin-top: -8px;

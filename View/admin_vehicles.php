@@ -1,7 +1,7 @@
 <section>
     <h2>Vehicles</h2>
 
-    <form method="post" class="inline-form">
+    <form method="post" class="inline-form" onsubmit="return checkForm(this)">
         <input type="text" name="number" placeholder="Number plate">
         <select name="type">
             <option>Bus</option>
@@ -25,11 +25,11 @@
         <tbody>
             <?php foreach ($vehicles as $vehicle): ?>
                 <tr>
-                    <td><?= e($vehicle["number"]) ?></td>
-                    <td><?= e($vehicle["type"]) ?></td>
-                    <td><?= e($vehicle["seats"]) ?></td>
-                    <?= status_cell($vehicle["status"]) ?>
-                    <td><?= row_buttons("vehicles", $vehicle["id"], $vehicle["status"], $vehicle["number"]) ?></td>
+                    <td><?php echo e($vehicle["number"]); ?></td>
+                    <td><?php echo e($vehicle["type"]); ?></td>
+                    <td><?php echo e($vehicle["seats"]); ?></td>
+                    <?php echo status_cell($vehicle["status"]); ?>
+                    <td><?php echo row_buttons("vehicles", $vehicle["id"], $vehicle["status"], $vehicle["number"]); ?></td>
                 </tr>
             <?php endforeach; ?>
 

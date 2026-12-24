@@ -25,8 +25,4 @@ class Controller {
     protected function user() {
         return current_user();
     }
-
-    protected function isPost() {
-        return $_SERVER["REQUEST_METHOD"] === "POST";
-    }
 }

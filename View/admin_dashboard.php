@@ -1,34 +1,34 @@
 <div class="welcome">
     <div>
-        <h2><?= $greeting ?>, <?= e($me["name"]) ?></h2>
-        <p><?= date("l, j F Y") ?></p>
+        <h2><?php echo $greeting; ?>, <?php echo e($me["name"]); ?></h2>
+        <p><?php echo date("l, j F Y"); ?></p>
     </div>
     <div class="quick-actions">
-        <a class="quick" href="<?= url('admin/trips') ?>">+ New trip</a>
-        <a class="quick" href="<?= url('admin/vehicles') ?>">+ Add vehicle</a>
-        <a class="quick" href="<?= url('admin/notices') ?>">+ Post notice</a>
+        <a class="quick" href="<?php echo url('admin/trips'); ?>">+ New trip</a>
+        <a class="quick" href="<?php echo url('admin/vehicles'); ?>">+ Add vehicle</a>
+        <a class="quick" href="<?php echo url('admin/notices'); ?>">+ Post notice</a>
     </div>
 </div>
 
 <div class="stats">
-    <a class="stat" href="<?= url('admin/users') ?>">
+    <a class="stat" href="<?php echo url('admin/users'); ?>">
         <small>Users</small>
-        <strong><?= $total_users ?></strong>
-        <span><?= $drivers ?> drivers · <?= $passengers ?> passengers</span>
+        <strong><?php echo $total_users; ?></strong>
+        <span><?php echo $drivers; ?> drivers · <?php echo $passengers; ?> passengers</span>
     </a>
-    <a class="stat" href="<?= url('admin/trips') ?>">
+    <a class="stat" href="<?php echo url('admin/trips'); ?>">
         <small>Trips today</small>
-        <strong><?= $trips_today ?></strong>
-        <span><?= $trips_running ?> running now</span>
+        <strong><?php echo $trips_today; ?></strong>
+        <span><?php echo $trips_running; ?> running now</span>
     </a>
-    <a class="stat" href="<?= url('admin/bookings') ?>">
+    <a class="stat" href="<?php echo url('admin/bookings'); ?>">
         <small>Revenue (BDT)</small>
-        <strong><?= number_format($revenue) ?></strong>
-        <span>from <?= $paid_payments ?> paid bookings</span>
+        <strong><?php echo number_format($revenue); ?></strong>
+        <span>from <?php echo $paid_payments; ?> paid bookings</span>
     </a>
-    <a class="stat" href="<?= url('admin/complaints?status=Open') ?>">
+    <a class="stat" href="<?php echo url('admin/complaints?status=Open'); ?>">
         <small>Open complaints</small>
-        <strong><?= $open_complaints ?></strong>
+        <strong><?php echo $open_complaints; ?></strong>
         <span>need a reply</span>
     </a>
 </div>
@@ -37,7 +37,7 @@
     <section>
         <div class="panel-head">
             <h3>Today's trips</h3>
-            <a class="see-all" href="<?= url('admin/trips') ?>">See all →</a>
+            <a class="see-all" href="<?php echo url('admin/trips'); ?>">See all →</a>
         </div>
 
         <table>
@@ -52,10 +52,10 @@
             <tbody>
                 <?php foreach ($today_trips as $trip): ?>
                     <tr>
-                        <td><?= e($trip["route"]) ?></td>
-                        <td><?= e($trip["driver"]) ?></td>
-                        <td><?= date("H:i", strtotime($trip["departure"])) ?></td>
-                        <?= status_cell($trip["status"]) ?>
+                        <td><?php echo e($trip["route"]); ?></td>
+                        <td><?php echo e($trip["driver"]); ?></td>
+                        <td><?php echo date("H:i", strtotime($trip["departure"])); ?></td>
+                        <?php echo status_cell($trip["status"]); ?>
                     </tr>
                 <?php endforeach; ?>
 
@@ -70,15 +70,19 @@
         <?php foreach ($meters as $meter): ?>
             <?php
             [$label, $value, $total] = $meter;
-            $percent = $total > 0 ? round($value / $total * 100) : 0;
+            if ($total > 0) {
+                $percent = round($value / $total * 100);
+            } else {
+                $percent = 0;
+            }
             ?>
             <div class="meter">
                 <div class="meter-label">
-                    <span><?= $label ?></span>
-                    <b><?= $value ?> / <?= $total ?></b>
+                    <span><?php echo $label; ?></span>
+                    <b><?php echo $value; ?> / <?php echo $total; ?></b>
                 </div>
                 <div class="meter-bar">
-                    <div class="meter-fill" style="width: <?= $percent ?>%"></div>
+                    <div class="meter-fill" style="width: <?php echo $percent; ?>%"></div>
                 </div>
             </div>
         <?php endforeach; ?>
@@ -87,14 +91,14 @@
     <section>
         <div class="panel-head">
             <h3>Needs attention</h3>
-            <span class="count <?= count($attention) == 0 ? "zero" : "" ?>"><?= count($attention) ?></span>
+            <span class="count <?php if (count($attention) == 0) echo "zero"; ?>"><?php echo count($attention); ?></span>
         </div>
 
         <ul class="todo-list">
             <?php foreach ($attention as $item): ?>
                 <li>
-                    <span><?= e($item[0]) ?></span>
-                    <a href="<?= $item[1] ?>">Open</a>
+                    <span><?php echo e($item[0]); ?></span>
+                    <a href="<?php echo $item[1]; ?>">Open</a>
                 </li>
             <?php endforeach; ?>
         </ul>
