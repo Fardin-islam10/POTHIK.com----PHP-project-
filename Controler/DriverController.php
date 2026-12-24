@@ -66,8 +66,8 @@ class DriverController extends Controller {
         $can_start = $trip["status"] == "Scheduled" && $minutes_to_go <= 60;
         $can_complete = $trip["status"] == "InProgress";
 
-        if ($this->isPost()) {
-            $do = $_POST["do"] ?? "";
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
+            $do = trim($_POST["do"] ?? "");
 
             if ($do == "start" && $can_start) {
                 Trip::setStatus($id, "InProgress");
@@ -121,17 +121,10 @@ class DriverController extends Controller {
         $vehicles = Vehicle::forDriverActiveTrips($me["id"]);
         $chosen_vehicle = (int) ($_GET["vehicle"] ?? 0);
 
-        if ($this->isPost()) {
-            $type = post("type");
-            $vehicle_id = (int) post("vehicle");
-            $details = post("details");
-
-            if (!in_array($type, $types)) {
-                $this->redirectTo("driver/report-issue", "Please choose the type of issue.");
-            }
-            if (strlen($details) < 10) {
-                $this->redirectTo("driver/report-issue", "Please describe the issue (at least 10 characters).");
-            }
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
+            $type = trim($_POST["type"] ?? "");
+            $vehicle_id = (int) ($_POST["vehicle"] ?? 0);
+            $details = trim($_POST["details"] ?? "");
 
             $subject = $type;
             foreach ($vehicles as $vehicle) {
@@ -141,12 +134,23 @@ class DriverController extends Controller {
             }
             $subject .= ": " . $details;
 
-            if (strlen($subject) > 200) {
-                $this->redirectTo("driver/report-issue", "Please keep the description shorter.");
+            $errors = [];
+            if (!in_array($type, $types, true)) {
+                $errors[] = "Please choose the type of issue.";
+            }
+            if (strlen($details) < 10) {
+                $errors[] = "Please describe the issue (at least 10 characters).";
+            } elseif (strlen($subject) > 200) {
+                $errors[] = "Please keep the description shorter.";
             }
 
-            Complaint::create($me["id"], $subject);
-            $this->redirectTo("driver/report-issue", "Issue reported. The admin will look into it.");
+            if (empty($errors)) {
+                $complaint = new Complaint($me["id"], $subject);
+                Complaint::create($complaint);
+                $this->redirectTo("driver/report-issue", "Issue reported. The admin will look into it.");
+            }
+
+            $this->redirectTo("driver/report-issue", implode(" ", $errors));
         }
 
         $this->render("driver_report_issue", [
@@ -161,20 +165,27 @@ class DriverController extends Controller {
     public function profile() {
         $me = $this->user();
 
-        if ($this->isPost()) {
+        if ($_SERVER["REQUEST_METHOD"] == "POST") {
             if (isset($_POST["save_details"])) {
-                $name = post("name");
-                $phone = post("phone");
+                $name = trim($_POST["name"] ?? "");
+                $phone = trim($_POST["phone"] ?? "");
 
+                $errors = [];
                 if ($name == "" || $phone == "") {
-                    $this->redirectTo("driver/profile", "Please fill name and phone.");
-                } elseif (!preg_match('/^01[0-9]{9}$/', str_replace("-", "", $phone))) {
-                    $this->redirectTo("driver/profile", "Phone must be 11 digits and start with 01.");
+                    $errors[] = "Please fill name and phone.";
+                } elseif (name_error($name) !== "") {
+                    $errors[] = name_error($name);
+                } elseif (phone_error($phone) !== "") {
+                    $errors[] = phone_error($phone);
                 }
 
-                User::updateProfile($me["id"], $name, $phone);
-                $_SESSION["user"]["name"] = $name;
-                $this->redirectTo("driver/profile", "Profile updated.");
+                if (empty($errors)) {
+                    User::updateProfile($me["id"], $name, $phone);
+                    $_SESSION["user"]["name"] = $name;
+                    $this->redirectTo("driver/profile", "Profile updated.");
+                }
+
+                $this->redirectTo("driver/profile", implode(" ", $errors));
             }
 
             if (isset($_POST["save_password"])) {
@@ -184,16 +195,21 @@ class DriverController extends Controller {
 
                 $hash = User::passwordHash($me["id"]);
 
+                $errors = [];
                 if (!password_verify($current, $hash)) {
-                    $this->redirectTo("driver/profile", "Current password is wrong.");
-                } elseif (strlen($new) < 6) {
-                    $this->redirectTo("driver/profile", "New password must be at least 6 characters.");
+                    $errors[] = "Current password is wrong.";
+                } elseif (password_error($new) !== "") {
+                    $errors[] = password_error($new);
                 } elseif ($new != $confirm) {
-                    $this->redirectTo("driver/profile", "New passwords do not match.");
+                    $errors[] = "New passwords do not match.";
                 }
 
-                User::updatePassword($me["id"], password_hash($new, PASSWORD_DEFAULT));
-                $this->redirectTo("driver/profile", "Password changed.");
+                if (empty($errors)) {
+                    User::updatePassword($me["id"], password_hash($new, PASSWORD_DEFAULT));
+                    $this->redirectTo("driver/profile", "Password changed.");
+                }
+
+                $this->redirectTo("driver/profile", implode(" ", $errors));
             }
         }
 

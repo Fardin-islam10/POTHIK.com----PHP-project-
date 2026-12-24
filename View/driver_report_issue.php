@@ -1,17 +1,17 @@
 <section class="spaced">
     <h2>Report an issue</h2>
 
-    <form method="post" class="inline-form">
+    <form method="post" class="inline-form" onsubmit="return checkForm(this)">
         <select name="type">
             <option value="">Type of issue</option>
             <?php foreach ($types as $type): ?>
-                <option><?= $type ?></option>
+                <option><?php echo $type; ?></option>
             <?php endforeach; ?>
         </select>
         <select name="vehicle">
             <option value="">No vehicle</option>
             <?php foreach ($vehicles as $vehicle): ?>
-                <option value="<?= $vehicle["id"] ?>" <?= $vehicle["id"] == $chosen_vehicle ? "selected" : "" ?>><?= e($vehicle["number"]) ?></option>
+                <option value="<?php echo $vehicle["id"]; ?>" <?php if ($vehicle["id"] == $chosen_vehicle) echo "selected"; ?>><?php echo e($vehicle["number"]); ?></option>
             <?php endforeach; ?>
         </select>
         <input type="text" name="details" maxlength="150" placeholder="What happened? Engine overheating near Comilla" class="grow">
@@ -35,9 +35,9 @@
         <tbody>
             <?php foreach ($reports as $report): ?>
                 <tr>
-                    <td><?= e($report["subject"]) ?></td>
-                    <td><?= date("Y-m-d", strtotime($report["created_at"])) ?></td>
-                    <?= status_cell($report["status"]) ?>
+                    <td><?php echo e($report["subject"]); ?></td>
+                    <td><?php echo date("Y-m-d", strtotime($report["created_at"])); ?></td>
+                    <?php echo status_cell($report["status"]); ?>
                 </tr>
             <?php endforeach; ?>
 

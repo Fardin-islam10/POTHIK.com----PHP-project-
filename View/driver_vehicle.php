@@ -6,13 +6,13 @@
 <?php else: ?>
     <div class="two-col spaced">
         <section>
-            <h2><?= e($vehicle["number"]) ?></h2>
+            <h2><?php echo e($vehicle["number"]); ?></h2>
 
             <dl class="details">
-                <dt>Type</dt>          <dd><?= e($vehicle["type"]) ?></dd>
-                <dt>Seats</dt>         <dd><?= e($vehicle["seats"]) ?></dd>
-                <dt>Status</dt>        <dd><?= e($vehicle["status"]) ?></dd>
-                <dt>Your reports</dt>  <dd><?= $open_reports ?> open</dd>
+                <dt>Type</dt>          <dd><?php echo e($vehicle["type"]); ?></dd>
+                <dt>Seats</dt>         <dd><?php echo e($vehicle["seats"]); ?></dd>
+                <dt>Status</dt>        <dd><?php echo e($vehicle["status"]); ?></dd>
+                <dt>Your reports</dt>  <dd><?php echo $open_reports; ?> open</dd>
             </dl>
 
             <?php if ($vehicle["status"] == "Maintenance"): ?>
@@ -20,7 +20,7 @@
             <?php endif; ?>
 
             <div class="actions">
-                <a class="button" href="<?= url('driver/report-issue?vehicle=' . $vehicle['id']) ?>">Report a problem</a>
+                <a class="button" href="<?php echo url('driver/report-issue?vehicle=' . $vehicle['id']); ?>">Report a problem</a>
             </div>
         </section>
 
@@ -52,11 +52,11 @@
             <tbody>
                 <?php foreach ($vehicle_trips as $t): ?>
                     <tr>
-                        <td><?= e($t["route"]) ?></td>
-                        <td><?= trip_time($t["departure"]) ?></td>
-                        <td><?= $t["booked"] ?> / <?= $t["vehicle_seats"] ?></td>
-                        <?= status_cell($t["status"]) ?>
-                        <td><a class="button" href="<?= url('driver/trip-details?id=' . $t['id']) ?>">Details</a></td>
+                        <td><?php echo e($t["route"]); ?></td>
+                        <td><?php echo trip_time($t["departure"]); ?></td>
+                        <td><?php echo $t["booked"]; ?> / <?php echo $t["vehicle_seats"]; ?></td>
+                        <?php echo status_cell($t["status"]); ?>
+                        <td><a class="button" href="<?php echo url('driver/trip-details?id=' . $t['id']); ?>">Details</a></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

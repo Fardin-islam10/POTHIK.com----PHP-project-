@@ -1,23 +1,23 @@
 <div class="two-col spaced">
     <section>
-        <h2><?= e($trip["route"]) ?></h2>
+        <h2><?php echo e($trip["route"]); ?></h2>
 
         <dl class="details">
-            <dt>Trip ID</dt>     <dd>TR-<?= $trip["id"] ?></dd>
-            <dt>Departure</dt>   <dd><?= trip_time($trip["departure"]) ?></dd>
-            <dt>Vehicle</dt>     <dd><?= e($trip["vehicle"]) ?> (<?= e($trip["vehicle_type"]) ?>)</dd>
-            <dt>Passengers</dt>  <dd><?= $trip["booked"] ?> of <?= $trip["vehicle_seats"] ?> seats booked</dd>
-            <dt>Status</dt>      <dd><?= e($trip["status"]) ?></dd>
+            <dt>Trip ID</dt>     <dd>TR-<?php echo $trip["id"]; ?></dd>
+            <dt>Departure</dt>   <dd><?php echo trip_time($trip["departure"]); ?></dd>
+            <dt>Vehicle</dt>     <dd><?php echo e($trip["vehicle"]); ?> (<?php echo e($trip["vehicle_type"]); ?>)</dd>
+            <dt>Passengers</dt>  <dd><?php echo $trip["booked"]; ?> of <?php echo $trip["vehicle_seats"]; ?> seats booked</dd>
+            <dt>Status</dt>      <dd><?php echo e($trip["status"]); ?></dd>
         </dl>
 
         <form method="post" class="actions">
             <?php if ($trip["status"] == "Scheduled"): ?>
-                <button name="do" value="start" data-confirm="Start this trip now?">Start trip</button>
+                <button name="do" value="start" onclick="return askFirst(this)" data-confirm="Start this trip now?">Start trip</button>
             <?php endif; ?>
             <?php if ($can_complete): ?>
-                <button name="do" value="complete" data-confirm="Mark this trip as completed?">Complete trip</button>
+                <button name="do" value="complete" onclick="return askFirst(this)" data-confirm="Mark this trip as completed?">Complete trip</button>
             <?php endif; ?>
-            <a class="button light" href="<?= url('driver/report-issue?vehicle=' . $trip['vehicle_id']) ?>">Report an issue</a>
+            <a class="button light" href="<?php echo url('driver/report-issue?vehicle=' . $trip['vehicle_id']); ?>">Report an issue</a>
         </form>
 
         <?php if ($trip["status"] == "Scheduled" && !$can_start): ?>
@@ -53,12 +53,12 @@
         <tbody>
             <?php foreach ($passengers as $passenger): ?>
                 <tr>
-                    <td>BK-<?= $passenger["id"] ?></td>
-                    <td><?= e($passenger["name"]) ?></td>
-                    <td><?= e($passenger["phone"]) ?></td>
-                    <td><?= e($passenger["seat_numbers"]) ?></td>
-                    <?= status_cell($passenger["payment_status"] ?? "Unpaid") ?>
-                    <?= status_cell($passenger["status"]) ?>
+                    <td>BK-<?php echo $passenger["id"]; ?></td>
+                    <td><?php echo e($passenger["name"]); ?></td>
+                    <td><?php echo e($passenger["phone"]); ?></td>
+                    <td><?php echo e($passenger["seat_numbers"]); ?></td>
+                    <?php echo status_cell($passenger["payment_status"] ?? "Unpaid"); ?>
+                    <?php echo status_cell($passenger["status"]); ?>
                 </tr>
             <?php endforeach; ?>
 
