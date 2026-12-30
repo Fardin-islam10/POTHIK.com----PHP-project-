@@ -6,6 +6,7 @@ require_once __DIR__ . "/../Model/Route.php";
 require_once __DIR__ . "/../Model/Trip.php";
 require_once __DIR__ . "/../Model/Booking.php";
 require_once __DIR__ . "/../Model/Payment.php";
+require_once __DIR__ . "/../Model/Expense.php";
 require_once __DIR__ . "/../Model/Complaint.php";
 require_once __DIR__ . "/../Model/Notice.php";
 require_once __DIR__ . "/../Model/Setting.php";
@@ -13,6 +14,9 @@ require_once __DIR__ . "/Helpers.php";
 require_once __DIR__ . "/Controller.php";
 require_once __DIR__ . "/AuthController.php";
 require_once __DIR__ . "/AdminController.php";
+require_once __DIR__ . "/AccountsController.php";
+require_once __DIR__ . "/DriverController.php";
+require_once __DIR__ . "/PassengerController.php";
 
 $page = "auth/login";
 
@@ -77,6 +81,93 @@ switch ($page) {
     case "admin/settings":
         $controller = new AdminController();
         $controller->settings();
+        break;
+
+    case "accounts/dashboard":
+        $controller = new AccountsController();
+        $controller->dashboard();
+        break;
+    case "accounts/payments":
+        $controller = new AccountsController();
+        $controller->payments();
+        break;
+    case "accounts/refunds":
+        $controller = new AccountsController();
+        $controller->refunds();
+        break;
+    case "accounts/expenses":
+        $controller = new AccountsController();
+        $controller->expenses();
+        break;
+    case "accounts/fares":
+        $controller = new AccountsController();
+        $controller->fares();
+        break;
+    case "accounts/reports":
+        $controller = new AccountsController();
+        $controller->reports();
+        break;
+    case "accounts/profile":
+        $controller = new AccountsController();
+        $controller->profile();
+        break;
+
+    case "driver/dashboard":
+        $controller = new DriverController();
+        $controller->dashboard();
+        break;
+    case "driver/my-trips":
+        $controller = new DriverController();
+        $controller->myTrips();
+        break;
+    case "driver/trip-details":
+        $controller = new DriverController();
+        $controller->tripDetails();
+        break;
+    case "driver/vehicle":
+        $controller = new DriverController();
+        $controller->vehicle();
+        break;
+    case "driver/report-issue":
+        $controller = new DriverController();
+        $controller->reportIssue();
+        break;
+    case "driver/profile":
+        $controller = new DriverController();
+        $controller->profile();
+        break;
+
+    case "passengers/dashboard":
+        $controller = new PassengerController();
+        $controller->dashboard();
+        break;
+    case "passengers/search-trips":
+        $controller = new PassengerController();
+        $controller->searchTrips();
+        break;
+    case "passengers/book":
+        $controller = new PassengerController();
+        $controller->book();
+        break;
+    case "passengers/my-bookings":
+        $controller = new PassengerController();
+        $controller->myBookings();
+        break;
+    case "passengers/payment":
+        $controller = new PassengerController();
+        $controller->payment();
+        break;
+    case "passengers/ticket":
+        $controller = new PassengerController();
+        $controller->ticket();
+        break;
+    case "passengers/complaints":
+        $controller = new PassengerController();
+        $controller->complaints();
+        break;
+    case "passengers/profile":
+        $controller = new PassengerController();
+        $controller->profile();
         break;
 
     default:
